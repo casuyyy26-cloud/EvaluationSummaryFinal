@@ -1,0 +1,22 @@
+* {
+    margin: 0;
+    padding: 0;
+}
+
+
+.gfislogohome {
+    width: 160px;
+    position: absolute;
+    z-index: 3;
+    top: 100px;
+    left: 580px;
+}
+.gfislogosignup {
+    width: 160px;
+    position: absolute;
+    z-index: 3;
+    top: 50px;
+    left: 50%;                /* move to middle of viewport */
+    transform: translateX(-50%); /* shift back by half its width */
+
+}

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Faculty Portal</title>
+    <link rel="stylesheet" href="Asset/CSS/styles.css">
+    <style>
+        body {
+            background-color: #f0f4f0; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            height: 100vh; 
+            margin: 0; 
+            font-family: Arial, sans-serif;
+        }
+        .login-card {
+            background: white; 
+            padding: 40px; 
+            border-radius: 15px; 
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1); 
+            width: 100%; 
+            max-width: 400px; 
+            text-align: center;
+        }
+        .logo { width: 80px; margin-bottom: 20px; }
+        h2 { color: #333; margin-bottom: 20px; }
+        
+        .input-group { margin-bottom: 15px; text-align: left; }
+        .input-group label { display: block; margin-bottom: 5px; color: #666; font-size: 14px; }
+        .input-group input {
+            width: 100%; 
+            padding: 10px; 
+            border: 1px solid #ccc; 
+            border-radius: 5px; 
+            box-sizing: border-box;
+        }
+
+        /* Password wrapper */
+        .password-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .password-wrapper input {
+            padding-right: 42px; /* make room for the eye button */
+        }
+        .toggle-password {
+            position: absolute;
+            right: 10px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+            font-size: 12px;
+            font-weight: bold;
+            color: #222;
+            line-height: 1;
+            user-select: none;
+            letter-spacing: 0.5px;
+        }
+        .toggle-password:hover { color: #000; }
+        
+        .login-btn {
+            width: 100%; 
+            padding: 12px; 
+            background-color: #3f0d12;
+            color: white; 
+            border: none; 
+            border-radius: 5px; 
+            font-size: 16px; 
+            cursor: pointer; 
+            margin-top: 10px;
+        }
+        .login-btn:hover { background-color: #5a121a; }
+        
+        .link { 
+            margin-top: 15px; 
+            display: block; 
+            font-size: 14px; 
+            color: #666; 
+            text-decoration: none; 
+        }
+        .link:hover { text-decoration: underline; }
+        
+        #errorMsg { color: red; font-size: 14px; margin-top: 10px; display: none; }
+    </style>
+</head>
+<body>
+
+    <div class="login-card">
+        <img src="Asset/JPG/gfislogo.png" alt="Logo" class="logo">
+        <h2>Faculty Portal Login</h2>
+        
+        <div class="input-group">
+            <label>Email Address</label>
+            <input type="email" id="email" placeholder="Enter your email">
+        </div>
+        <div class="input-group">
+            <label>Password</label>
+            <div class="password-wrapper">
+                <input type="password" id="password" placeholder="Enter your password">
+                <button class="toggle-password" type="button" onclick="togglePassword()" id="toggleBtn">SHOW</button>
+            </div>
+        </div>
+
+        <button class="login-btn" onclick="handleLogin()">Login</button>
+        <p id="errorMsg"></p>
+    </div>
+
+    <script>
+        function togglePassword() {
+            const input = document.getElementById('password');
+            const btn = document.getElementById('toggleBtn');
+            if (input.type === 'password') {
+                input.type = 'text';
+                btn.textContent = 'HIDE';
+            } else {
+                input.type = 'password';
+                btn.textContent = 'SHOW';
+            }
+        }
+
+        async function handleLogin() {
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value.trim();
+            const errorMsg = document.getElementById('errorMsg');
+
+            errorMsg.style.display = 'none';
+
+            if (!email || !password) {
+                errorMsg.style.display = 'block';
+                errorMsg.textContent = "Please fill in all fields.";
+                return;
+            }
+
+            try {
+                const response = await fetch('http://localhost:3000/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const result = await response.json();
+
+                if (response.ok && result.success) {
+                    let assignedRole = 'teacher'; 
+                    if (result.user && result.user.role) {
+                        assignedRole = result.user.role.toLowerCase(); 
+                    }
+                    
+                    localStorage.setItem('userRole', assignedRole);
+                    localStorage.setItem('userEmail', email);
+                    
+                    if (assignedRole === 'admin') {
+                        window.location.href = 'upload.html';
+                    } else {
+                        window.location.href = 'summary.html';
+                    }
+                    
+                } else {
+                    errorMsg.style.display = 'block';
+                    errorMsg.textContent = result.error || "Login failed.";
+                }
+            } catch (error) {
+                console.error(error);
+                errorMsg.style.display = 'block';
+                errorMsg.textContent = "Server Connection Failed. Is the black terminal running?";
+            }
+        }
+        
+        document.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') handleLogin();
+        });
+    </script>
+</body>
+</html>

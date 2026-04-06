@@ -1,0 +1,198 @@
+/*Textbox index page*/
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+  margin-top: 50px;
+
+}
+
+.MailBox{
+    width: 70px;
+}
+.MailArea{
+    height: 100px;
+    line-height: 80px;
+}
+.Mail-input{
+    position: absolute;
+    margin-top: 90px; /*location of the box*/
+    margin-left: 32px;
+    width: 75%;  /*size*/
+    height: 50px;
+    outline: none;
+    font-size: 1.5em;
+    padding: 0 30px;
+    line-height: 12px;
+    border-radius: 10px;
+    border: 2px solid #000000;
+    background: transparent;
+    transition: 0.1s ease;
+    z-index: 1111;
+}
+.MailLine{
+    position: absolute;
+    font-size: 1.3em;
+    padding: 0 25px;
+    margin: 0 20px;
+    transition: 0.2s ease;
+
+    margin-top: 75px;
+
+    background: white;
+    
+}
+input:focus,
+input:valid{
+    color: #000000;
+    border:4px solid #000000;
+}
+.Mail-input:focus + .MailLine,
+.Mail-input:valid+ .MailLine{
+    color: #000000;
+    height: 30px;
+    line-height: 30px;
+    padding: 0 12px;
+    transform: translate(6px,3px) scale(0.77); /*moves the text location*/
+    z-index: 1111;
+}
+
+
+
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+  margin-top: 50px;
+
+}
+
+.PasswordBox{
+    width: 70px;
+}
+.PasswordArea{
+    height: 100px;
+    line-height: 80px;
+}
+.Password-input{
+    position: absolute;
+    margin-top: 70px; 
+    margin-left: 32px;
+    width: 75%;  /*size width of the box*/
+    height: 50px;
+    outline: none;
+    font-size: 1.5em;
+    padding: 0 30px;
+    line-height: 12px;
+    border-radius: 10px;
+    border: 2px solid #000000;
+    background: transparent;
+    transition: 0.1s ease;
+    z-index: 1111;
+}
+.PasswordLine{
+    position: absolute;
+    font-size: 1.3em;
+    padding: 0 25px;
+    margin: 0 20px;
+    transition: 0.2s ease;
+
+    margin-top: 52px;
+
+    background: white;
+    
+}
+.Password-input:focus,
+.Password-input:valid{
+    color: #000000;
+    border:4px solid #000000;
+}
+.Password-input:focus + .PasswordLine,
+.Password-input:valid+ .PasswordLine{
+    color: #000000;
+    height: 30px;
+    line-height: 30px;
+    padding: 0 12px;
+    transform: translate( 6px, 3px) scale(0.77); /*moves the text location*/
+    z-index: 1111;
+}
+
+/*Textbox signup page*/
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  margin-top: 50px;
+}
+
+/* Input group wrapper */
+.input-group {
+  position: relative;
+  margin: 20px auto;
+  width: 350px;   /* fixed width for all inputs */
+}
+
+/* Input field */
+.input-group input {
+  width: 100%;
+  height: 50px;
+  outline: none;
+  font-size: 1.2em;
+  padding: 0 20px;
+  border-radius: 10px;
+  border: 2px solid #000000;
+  background: transparent;
+  transition: 0.2s ease;
+}
+
+/* Floating label */
+.input-group label {
+  position: absolute;
+  left: 15px;
+  top: 12px;
+  font-size: 1em;
+  background: #fff;
+  padding: 0 5px;
+  color: #555;
+  transition: 0.2s ease;
+  pointer-events: none;
+}
+
+/* Focus/valid states */
+.input-group input:focus,
+.input-group input:valid {
+  border: 3px solid #000000;
+}
+
+.input-group input:focus + label,
+.input-group input:valid + label {
+  transform: translateY(-20px) scale(0.9);
+  color: #000000;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

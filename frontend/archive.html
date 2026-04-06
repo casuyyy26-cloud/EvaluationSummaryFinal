@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Archive — Faculty Evaluation Portal</title>
+    <link rel="stylesheet" href="Asset/CSS/styles.css">
+    <script>
+        const role = localStorage.getItem('userRole');
+        if (!role || role.toLowerCase() !== 'admin') {
+            alert("Security Redirect: You do not have permission to view this page.");
+            window.location.href = 'summary.html';
+        }
+        function logoutUser() {
+            localStorage.clear();
+            window.location.href = 'index.html';
+        }
+    </script>
+    <style>
+        body { background-color: #f0f4f0; font-family: 'Arial', sans-serif; margin: 0; }
+        header { display: flex; justify-content: space-between; align-items: center; padding: 15px 40px; background-color: #fff; border-bottom: 1px solid #ddd; }
+        .brand { display: flex; align-items: center; gap: 15px; }
+        .gfislogosummary { height: 50px; }
+        nav a { margin: 0 15px; text-decoration: none; color: #333; font-weight: bold; }
+        nav a.active { color: #800000; border-bottom: 2px solid #800000; }
+        .logout-btn { background: #3f0d12; color: white; padding: 8px 20px; text-decoration: none; border-radius: 5px; cursor: pointer; border: none; font-size: 16px; }
+        .card-avatar { display: flex; align-items: center; justify-content: center; font-weight: bold; border-radius: 50%; }
+
+        .main-content { padding: 40px; max-width: 900px; margin: 0 auto; }
+
+        .page-header { margin-bottom: 30px; }
+        .page-header h1 { color: #800000; margin: 0 0 6px 0; font-size: 26px; }
+        .page-header p { color: #777; margin: 0; font-size: 14px; }
+
+        .section-card { background: white; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); margin-bottom: 30px; overflow: hidden; }
+        .section-card h2 { color: #800000; font-size: 16px; padding: 18px 25px; margin: 0; border-bottom: 2px solid #f5f5f5; display: flex; align-items: center; gap: 8px; }
+
+        table { width: 100%; border-collapse: collapse; }
+        th { background: #800000; color: white; padding: 12px 20px; text-align: left; font-size: 14px; }
+        td { padding: 14px 20px; border-bottom: 1px solid #f0f0f0; color: #333; font-size: 14px; vertical-align: middle; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: #fafafa; }
+
+        .status-badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+        .status-active { background: #e8f5e9; color: #2e7d32; }
+        .status-archived { background: #fff3e0; color: #e65100; }
+
+        .btn { padding: 7px 18px; border: none; border-radius: 5px; font-size: 13px; font-weight: bold; cursor: pointer; transition: opacity 0.2s; }
+        .btn:hover { opacity: 0.85; }
+        .btn-archive { background: #ff6f00; color: white; }
+        .btn-restore { background: #2e7d32; color: white; }
+
+        .empty-msg { text-align: center; color: #aaa; padding: 30px; font-style: italic; }
+
+        /* Toast notification */
+        .toast { position: fixed; bottom: 30px; right: 30px; background: #333; color: white; padding: 12px 22px; border-radius: 8px; font-size: 14px; opacity: 0; transform: translateY(10px); transition: all 0.3s ease; z-index: 9999; pointer-events: none; }
+        .toast.show { opacity: 1; transform: translateY(0); }
+        .toast.success { background: #2e7d32; }
+        .toast.error { background: #c62828; }
+
+        /* Confirm modal */
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 1000; align-items: center; justify-content: center; }
+        .modal-overlay.active { display: flex; }
+        .modal { background: white; border-radius: 12px; padding: 30px; max-width: 400px; width: 90%; box-shadow: 0 10px 40px rgba(0,0,0,0.2); }
+        .modal h3 { margin: 0 0 10px; color: #800000; }
+        .modal p { color: #555; margin: 0 0 24px; font-size: 14px; line-height: 1.6; }
+        .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+        .btn-cancel { background: #eee; color: #555; }
+        .btn-confirm-archive { background: #ff6f00; color: white; }
+        .btn-confirm-restore { background: #2e7d32; color: white; }
+    </style>
+</head>
+<body>
+
+    <div class="toast" id="toast"></div>
+
+    <!-- Confirm Modal -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <h3 id="modalTitle">Confirm Action</h3>
+            <p id="modalBody"></p>
+            <div class="modal-actions">
+                <button class="btn btn-cancel" onclick="closeModal()">Cancel</button>
+                <button class="btn" id="modalConfirmBtn" onclick="confirmAction()">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <header>
+        <div class="brand">
+            <img class="gfislogosummary" src="Asset/JPG/gfislogo.png" alt="logo">
+            <h1>Faculty Evaluation Portal</h1>
+        </div>
+        <nav>
+            <a href="summary.html">Summary</a>
+            <a href="Comments.html">Comments</a>
+            <a href="upload.html">Upload</a>
+            <a href="Analytics.html">Analytics</a>
+            <a href="users.html">Manage Users</a>
+            <a href="archive.html" class="active">Archive</a>
+        </nav>
+        <div style="display:flex; align-items:center; gap:10px;">
+            <div class="card-avatar" style="width:35px; height:35px; font-size:14px; background-color:#3f0d12; color:white;">SE</div>
+            <a href="password.html" style="font-size:20px; text-decoration:none;" title="Change Password">⚙️</a>
+            <button class="logout-btn" onclick="logoutUser()">Logout</button>
+        </div>
+    </header>
+
+    <div class="main-content">
+
+        <div class="page-header">
+            <h1>📦 Archive Manager</h1>
+            <p>Archive a school year to hide its records from Summary, Analytics, and Comments. Data is never deleted and can be restored at any time.</p>
+        </div>
+
+        <!-- Active School Years -->
+        <div class="section-card">
+            <h2>📅 Active School Years</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>School Year</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="activeTableBody">
+                    <tr><td colspan="3" class="empty-msg">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Archived School Years -->
+        <div class="section-card">
+            <h2>🗄️ Archived School Years</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>School Year</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="archivedTableBody">
+                    <tr><td colspan="3" class="empty-msg">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <script>
+        let pendingAction = null; // { type: 'archive' | 'restore', year: string }
+
+        async function loadYears() {
+            try {
+                const res = await fetch('http://localhost:3000/api/school-years/all');
+                const data = await res.json();
+
+                const active = data.filter(y => !y.is_archived);
+                const archived = data.filter(y => y.is_archived);
+
+                renderTable('activeTableBody', active, 'active');
+                renderTable('archivedTableBody', archived, 'archived');
+            } catch (err) {
+                console.error('Error loading years:', err);
+                showToast('Failed to load school years.', 'error');
+            }
+        }
+
+        function renderTable(tbodyId, years, type) {
+            const tbody = document.getElementById(tbodyId);
+            if (years.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="3" class="empty-msg">${type === 'active' ? 'No active school years.' : 'No archived school years.'}</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = years.map(y => `
+                <tr>
+                    <td><strong>${y.Year_String}</strong></td>
+                    <td>
+                        <span class="status-badge ${type === 'active' ? 'status-active' : 'status-archived'}">
+                            ${type === 'active' ? '✅ Active' : '📦 Archived'}
+                        </span>
+                    </td>
+                    <td>
+                        ${type === 'active'
+                            ? `<button class="btn btn-archive" onclick="promptAction('archive', '${y.Year_String}')">Archive</button>`
+                            : `<button class="btn btn-restore" onclick="promptAction('restore', '${y.Year_String}')">Restore</button>`
+                        }
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function promptAction(type, year) {
+            pendingAction = { type, year };
+            const isArchive = type === 'archive';
+            document.getElementById('modalTitle').innerText = isArchive ? '📦 Archive School Year' : '♻️ Restore School Year';
+            document.getElementById('modalBody').innerText = isArchive
+                ? `Are you sure you want to archive "${year}"? Its records will be hidden from Summary, Analytics, and Comments until restored.`
+                : `Are you sure you want to restore "${year}"? Its records will be visible again across all pages.`;
+            const confirmBtn = document.getElementById('modalConfirmBtn');
+            confirmBtn.className = `btn ${isArchive ? 'btn-confirm-archive' : 'btn-confirm-restore'}`;
+            confirmBtn.innerText = isArchive ? 'Yes, Archive' : 'Yes, Restore';
+            document.getElementById('modalOverlay').classList.add('active');
+        }
+
+        function closeModal() {
+            pendingAction = null;
+            document.getElementById('modalOverlay').classList.remove('active');
+        }
+
+        async function confirmAction() {
+            if (!pendingAction) return;
+            const { type, year } = pendingAction;
+            closeModal();
+            try {
+                const res = await fetch(`http://localhost:3000/api/school-years/${type}/${encodeURIComponent(year)}`, {
+                    method: 'POST'
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    showToast(data.message, 'success');
+                    loadYears();
+                } else {
+                    showToast(data.error || 'Something went wrong.', 'error');
+                }
+            } catch (err) {
+                showToast('Server error. Please try again.', 'error');
+            }
+        }
+
+        function showToast(msg, type = '') {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.className = `toast show ${type}`;
+            setTimeout(() => { toast.className = 'toast'; }, 3500);
+        }
+
+        // Close modal on overlay click
+        document.getElementById('modalOverlay').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        loadYears();
+    </script>
+</body>
+</html>

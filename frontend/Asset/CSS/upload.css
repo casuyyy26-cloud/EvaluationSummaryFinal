@@ -1,0 +1,38 @@
+.Drop-Elementary {
+  max-width: 1650px;
+  height: 100px;
+  padding: 25px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  text-align: center;
+  font-size: 20px;
+  font-weight: 500;
+
+  cursor: pointer;
+  background-color: #b3caba;
+  border-radius: 15px;
+  border: 4px dashed #DAE4DC;
+
+  margin-left: 50px;
+  margin-top: 50px;
+
+  transition: border 0.2s ease, background-color 0.2s ease;
+}
+
+.Drop-Elementary--over {
+  border-style: solid;
+  background-color: #a8c2b0;
+}
+
+.Drop-Elementary-prompt {
+  pointer-events: none;
+  color: #2f3e34;
+}
+
+/* Hide the real file input */
+.Drop-Elementary-input {
+  display: none;
+}

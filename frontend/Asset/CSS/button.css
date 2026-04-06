@@ -1,0 +1,73 @@
+/* Signup button */
+.signup-btn {
+    display: block;
+    width: 350px;
+    height: 50px;
+    padding: 10px;
+    background-color: #391211;
+    color: #ffffff;
+    border-radius: 20px;
+    text-align: center;
+    margin-top: 80px;
+    margin-left: 100px;
+    margin-right: 100px;
+}
+
+/* Login button */
+.login-btn {
+    display: block;
+    width: 350px;
+    height: 50px;
+    padding: 10px;
+    background-color: #391211;
+    color: #ffffff;
+    border-radius: 20px;
+    text-align: center;
+    margin-top: 70px;
+    margin-left: 60px;
+    margin-right: 100px;
+}
+
+/* Create button (signup.html) */
+.create-btn {
+    display: block;
+    width: 350px;
+    height: 50px;
+    padding: 10px;
+    background-color: #391211;
+    color: #ffffff;
+    border-radius: 20px;
+    text-align: center;
+    margin-top: -140px;
+    align-items: center;
+    margin-left: 95px;
+}
+
+.logout-btn {
+    text-decoration: none;
+    background-color: #391211;
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-weight: bold;
+    transition: background-color 0.2s ease;
+}
+
+.logout-btn:hover {
+    background-color: #6b1f1e;
+}
+
+.reset-btn {
+    text-decoration: none;
+    background-color: #391211;
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-weight: bold;
+    transition: background-color 0.2s ease;
+    margin-top: -10px;
+}
+
+.reset-btn:hover {
+    background-color: #6b1f1e;
+}

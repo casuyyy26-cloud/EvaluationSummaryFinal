@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Evaluations</title>
+    <link rel="stylesheet" href="Asset/CSS/styles.css">
+    
+    <script>
+        const role = localStorage.getItem('userRole');
+        if (!role || role.toLowerCase() !== 'admin') {
+            alert("Security Redirect: You do not have permission to view this page.");
+            window.location.href = 'summary.html';
+        }
+        function logoutUser() {
+            localStorage.clear();
+            window.location.href = 'index.html';
+        }
+    </script>
+
+    <style>
+        body { background-color: #f0f4f0; font-family: 'Arial', sans-serif; margin: 0; }
+        header { display: flex; justify-content: space-between; align-items: center; padding: 15px 40px; background-color: #fff; border-bottom: 1px solid #ddd; }
+        .brand { display: flex; align-items: center; gap: 15px; }
+        .gfislogosummary { height: 50px; }
+        nav a { margin: 0 15px; text-decoration: none; color: #333; font-weight: bold; }
+        nav a.active { color: #800000; border-bottom: 2px solid #800000; }
+        .logout-btn { background: #3f0d12; color: white; padding: 8px 20px; text-decoration: none; border-radius: 5px; cursor: pointer; border: none; font-size: 16px; }
+        .card-avatar { display: flex; align-items: center; justify-content: center; font-weight: bold; border-radius: 50%; }
+
+        .container { max-width: 600px; margin: 50px auto; background: white; padding: 40px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); text-align: center; }
+        h2 { color: #800000; margin-bottom: 20px; }
+        .upload-box { border: 2px dashed #800000; padding: 40px; border-radius: 10px; cursor: pointer; transition: 0.3s; background: #fafafa; }
+        .upload-box:hover { background: #f0f0f0; }
+        .type-selector { margin-bottom: 20px; text-align: left; }
+        .type-selector label { font-weight: bold; display: block; margin-bottom: 8px; }
+        .type-selector select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; font-size: 16px; margin-bottom: 15px;}
+        .upload-btn { background-color: #800000; color: white; padding: 12px 30px; border: none; border-radius: 5px; font-size: 16px; cursor: pointer; margin-top: 20px; width: 100%; }
+        .upload-btn:hover { background-color: #5f0a0e; }
+        #resetBtn { background-color: #555; margin-top: 10px; }
+        #resetBtn:hover { background-color: #333; }
+        .message { margin-top: 15px; font-weight: bold; color: #333; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="brand">
+            <img class="gfislogosummary" src="Asset/JPG/gfislogo.png" alt="logo">
+            <h1>Faculty Evaluation Portal</h1>
+        </div>
+        <nav>
+            <a href="summary.html">Summary</a>
+            <a href="Comments.html">Comments</a>
+            <a href="upload.html" class="active">Upload</a>
+            <a href="Analytics.html">Analytics</a>
+            <a href="users.html">Manage Users</a>
+            <a href="archive.html">Archive</a>
+
+        </nav>
+        <div style="display:flex; align-items:center; gap:10px;">
+            <div class="card-avatar" style="width:35px; height:35px; font-size:14px; background-color:#3f0d12; color:white;">SE</div>
+            <a href="password.html" style="font-size:20px; text-decoration:none;" title="Change Password">⚙️</a>
+            <button class="logout-btn" onclick="logoutUser()">Logout</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <h2>Upload Evaluation Data</h2>
+        
+        <div class="type-selector">
+            <label>1. Select School Year for this data:</label>
+            <select id="schoolYearSelect">
+                <option value="">Loading...</option>
+            </select>
+
+            <label>2. Select Evaluation Type:</label>
+            <select id="ratingType">
+                <option value="student">Student Evaluation</option>
+                <option value="peer">Peer / Co-Worker</option>
+                <option value="head">Department Head</option>
+                <option value="principal">Principal</option>
+            </select>
+            <p style="font-size: 12px; color: #666; margin-top: 5px;">* System will Auto-Detect type from Sheet Name or Filename first.</p>
+        </div>
+
+        <div class="upload-box" onclick="document.getElementById('fileInput').click()">
+            <p>Click here to select an Excel File</p>
+            <input type="file" id="fileInput" accept=".xlsx, .xls" style="display: none;" onchange="showFileName()">
+            <p id="fileName" style="font-size: 14px; color: gray;"></p>
+        </div>
+
+        <button type="button" class="upload-btn" onclick="uploadFile()">Upload File</button>
+        <p class="message" id="message"></p>
+    </div>
+
+    <script>
+        // 🌟 Load School Years automatically!
+        async function loadSchoolYears() {
+            try {
+                const res = await fetch('http://localhost:3000/api/school-years');
+                const years = await res.json();
+                const select = document.getElementById('schoolYearSelect');
+                select.innerHTML = '';
+                years.forEach(y => {
+                    select.innerHTML += `<option value="${y.Year_String}">S.Y ${y.Year_String}</option>`;
+                });
+            } catch(e) { console.error("Failed to load years"); }
+        }
+
+        function showFileName() {
+            const input = document.getElementById('fileInput');
+            const nameDisplay = document.getElementById('fileName');
+            if(input.files.length > 0) nameDisplay.innerText = "Selected: " + input.files[0].name;
+            else nameDisplay.innerText = "";
+        }
+
+        async function uploadFile() {
+            const input = document.getElementById('fileInput');
+            const file = input.files[0];
+            const type = document.getElementById('ratingType').value;
+            const sy = document.getElementById('schoolYearSelect').value; 
+            const msg = document.getElementById('message');
+
+            if (!file) { msg.innerText = "Please select a file first."; msg.style.color = "red"; return; }
+            msg.innerText = "Uploading..."; msg.style.color = "blue";
+
+            const formData = new FormData();
+            formData.append('ExcelFile', file);
+            formData.append('ratingType', type); 
+            formData.append('schoolYear', sy); 
+
+            try {
+                const response = await fetch('http://localhost:3000/api/upload', { method: 'POST', body: formData });
+                const result = await response.json();
+                
+                if (response.ok) { msg.innerText = "✅ " + (result.message || "Upload Successful"); msg.style.color = "green"; }
+                else { msg.innerText = "❌ Error: " + result.error; msg.style.color = "red"; }
+            } catch (error) {
+                console.error(error); msg.innerText = "❌ Network Error"; msg.style.color = "red";
+            } finally { input.value = ''; }
+        }
+
+
+        loadSchoolYears(); // Trigger load immediately
+    </script>
+</body>
+</html>

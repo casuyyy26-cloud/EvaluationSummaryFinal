@@ -1,0 +1,80 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background-color: #DAE4DC;
+}
+
+/* HEADER */
+header {
+  background-color: #FFFEFE;
+  padding: 15px 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  border-top: 1px solid transparent;
+}
+
+header h1 {
+  margin: 0;
+}
+
+/* Logo + Title */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.brand img.gfislogosummary {
+  width: 100px;
+  height: auto;
+}
+
+.brand h1 {
+  font-size: 1.5em;
+  color: #391211;
+  margin: 0;
+}
+
+header nav {
+  display: flex;
+  gap: 20px;
+  margin-left: 360px;     /* pushes nav to center/right properly */
+  margin-right: auto;    /* centers nav between brand and logout */
+}
+
+header nav a {
+  text-decoration: none;
+  color: #391211;
+  font-weight: bold;
+  font-size: 1.2em;
+  transition: color 0.2s ease;
+}
+
+header nav a:hover {
+  color: #6b1f1e;
+}
+
+header nav a.active {
+  border-bottom: 2px solid #000000;
+  padding-bottom: 3px;
+}
+
+main {
+  padding: 20px;
+}
+
+.rectangle4 {
+  width: 1754px;
+  height: 670px;
+  background-color: #FFFEFE;
+  border-radius: 20px;
+  margin: 35px auto;
+  position: fixed;
+  margin-left: 25px;
+}
