@@ -13,10 +13,12 @@
   "type": "commonjs",
   "dependencies": {
     "cors": "^2.8.5",
+    "dotenv": "^18.0.10",
     "express": "^5.2.1",
     "multer": "^2.0.2",
     "mysql": "^2.18.1",
     "mysql2": "^3.16.0",
+    "pg": "^8.23.1",
     "sentiment": "^5.0.2",
     "xlsx": "^0.18.5"
   }
