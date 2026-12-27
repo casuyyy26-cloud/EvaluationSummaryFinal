@@ -35,6 +35,7 @@
 .hero h1 span{white-space:nowrap}
 .hero h1>span{display:block}
 .hero p{max-width:34em;margin:20px 0 24px;font-size:clamp(17px,1.5vw,21px);color:var(--head-ink)}
+.hero .motto{margin:18px 0 -12px;font-size:clamp(20px,2.2vw,30px);font-weight:600}
 .hero :focus-visible{outline-color:var(--head-ink)}
 .hero .btn{text-decoration:none;min-height:48px;box-shadow:0 8px 22px #10181366}
 
@@ -84,25 +85,20 @@ blockquote{max-width:23em;margin:0 auto;padding-left:.5em;font-size:clamp(25px,4
 .spot-nav .btn{width:48px;height:48px;padding:0}
 .spot-nav span{min-width:3.6em;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
 
-/* Missing text, meant to be seen until the school supplies it */
-.todo{border:2px dashed var(--warn);box-shadow:none;background:var(--warn-soft);color:var(--ink)}
-.todo .tag{background:var(--surface)}
-.todo h2{margin:14px 0 8px}
-.todo p{max-width:44em}
-
 /* ---------- Contact ---------- */
 .contact{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px clamp(24px,6vw,88px);align-items:start}
 .contact dl{border-top:1px solid var(--line)}
-.contact dl>div{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0;border-bottom:1px solid var(--line)}
+.contact dl>div{padding:18px 0;border-bottom:1px solid var(--line)}
 .contact dt{font-size:14px;font-weight:600;color:var(--mute)}
-.contact dd{font-size:19px;font-weight:500;overflow-wrap:anywhere}
+.contact dd{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:48px;margin-top:4px;font-size:19px;font-weight:500}
+.contact dd>:first-child{min-width:0;overflow-wrap:anywhere}
 .contact .btn{flex:none;text-decoration:none}
 .copy{width:48px;height:48px;padding:0}
 .copy.on{color:var(--good)}
 
 @media(max-width:1040px){.hero{height:calc(100svh - 72px)}}
 @media(max-width:760px){.contact{grid-template-columns:minmax(0,1fr)}.names{font-size:13px}.seg{display:grid;grid-template-columns:1fr 1fr;width:100%}.seg button{min-height:44px}}
-@media(max-height:560px){.hero p{margin:10px 0 14px}.hero-text{padding-bottom:14px}.hint{position:absolute;right:0;bottom:4px}.hero{min-height:272px}}
+@media(max-height:560px){.hero p{display:none}.hero .motto{display:block;margin:8px 0 12px}.hero-text{padding-bottom:14px}.hint{position:absolute;right:0;bottom:4px}.hero{min-height:272px}}
 </style>
 </head>
 <body>
@@ -112,6 +108,7 @@ blockquote{max-width:23em;margin:0 auto;padding-left:.5em;font-size:clamp(25px,4
   <div class="hero-img"></div>
   <div class="hero-text">
     <h1><span>Green Fields</span> <span>Integrated School</span> <span>of Laguna</span></h1>
+    <p class="motto">Learners Today, Leaders Tomorrow!</p>
     <p>One school from Nursery to Grade 12, in Barangay Dita, Santa Rosa City.</p>
     <a class="btn primary" href="#contact" data-magnetic>Contact the school</a>
   </div>
@@ -120,7 +117,7 @@ blockquote{max-width:23em;margin:0 auto;padding-left:.5em;font-size:clamp(25px,4
 
 <main>
   <section id="mission" aria-label="What the school stands for">
-    <blockquote class="wipe">“Promotes educational excellence in order to achieve a <mark>value-oriented society</mark> with high academic standards.”</blockquote>
+    <blockquote class="wipe">“Green Fields Integrated School promotes educational excellence in order to achieve a <mark>value-oriented society</mark> with high academic standards.”</blockquote>
     <p class="source wipe" style="--n:3">How the school describes itself on its Facebook page</p>
   </section>
 
@@ -146,22 +143,14 @@ blockquote{max-width:23em;margin:0 auto;padding-left:.5em;font-size:clamp(25px,4
     <div class="spot-nav"><button class="btn" id="prev" aria-label="Previous result"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><span id="spotAt" role="status"></span><button class="btn" id="next" aria-label="Next result"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div>
   </section>
 
-  <!-- TODO: replace this panel with the school's own history and vision, and drop the "todo" class and the tag -->
-  <section id="story">
-    <div class="panel todo wipe">
-      <span class="tag warn">Placeholder</span>
-      <h2>Our story</h2>
-      <p>Text needed from the school: the year it opened, who founded it, how it has grown, and its vision.</p>
-    </div>
-  </section>
-
   <section id="contact">
     <div class="contact">
-      <div class="wipe"><h2>Visit or get in touch</h2><p class="sub">For enrollment and other questions, call the school or send a message on Facebook.</p></div>
+      <div class="wipe"><h2>Visit or get in touch</h2><p class="sub">For enrollment and other questions, call, email or send a message on Facebook.</p></div>
       <dl class="wipe" style="--n:2">
-        <div><div><dt>Address</dt><dd id="address">San Lorenzo South, Villa Segovia, Barangay Dita, Santa Rosa City, Laguna 4026</dd></div><button class="btn copy" data-copy="address" data-word="Address"></button></div>
-        <div><div><dt>Phone</dt><dd><a href="tel:+639998286012" id="phone">+63 999 828 6012</a></dd></div><button class="btn copy" data-copy="phone" data-word="Phone number"></button></div>
-        <div><div><dt>Facebook</dt><dd>Green Fields Integrated School of Laguna</dd></div><a class="btn" href="https://www.facebook.com/GreenFieldsIntegratedSchool" target="_blank" rel="noopener">Open page<span class="sr"> in a new tab</span></a></div>
+        <div><dt>Address</dt><dd><span>San Lorenzo South, Villa Segovia, Brgy. Dita, Santa Rosa City, Laguna</span><button class="btn copy"></button></dd></div>
+        <div><dt>Phone</dt><dd><a href="tel:+63495309486">(049) 530-9486</a><button class="btn copy"></button></dd><dd><a href="tel:+639177017339">0917-701-7339</a><button class="btn copy"></button></dd><dd><a href="tel:+639998286012">0999-828-6012</a><button class="btn copy"></button></dd></div>
+        <div><dt>Email</dt><dd><a href="mailto:info@gfis.edu.ph">info@gfis.edu.ph</a><button class="btn copy"></button></dd><dd><a href="mailto:admission@gfis.edu.ph">admission@gfis.edu.ph</a><button class="btn copy"></button></dd><dd><a href="mailto:accounting@gfis.edu.ph">accounting@gfis.edu.ph</a><button class="btn copy"></button></dd></div>
+        <div><dt>Facebook</dt><dd><span>Green Fields Integrated School of Laguna</span><a class="btn" href="https://www.facebook.com/GreenFieldsIntegratedSchool" target="_blank" rel="noopener">Open page<span class="sr"> in a new tab</span></a></dd></div>
       </dl>
     </div>
   </section>
@@ -271,12 +260,12 @@ go(spot);
 
 // ---------- Copy buttons ----------
 document.querySelectorAll('.copy').forEach(b => {
-  const word = b.dataset.word;
-  b.setAttribute('aria-label', `Copy ${word.toLowerCase()}`);
+  const text = b.previousElementSibling.textContent, word = b.closest('div').querySelector('dt').textContent;
+  b.setAttribute('aria-label', `Copy ${text}`);
   b.innerHTML = '<span class="swap"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4V4h11v1"/></svg><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg></span>';
   let timer;
   b.onclick = async () => {
-    try { await navigator.clipboard.writeText($(b.dataset.copy).textContent); }
+    try { await navigator.clipboard.writeText(text); }
     catch (e) { return ui.toast(`${word} was not copied. Select the text and copy it instead.`, 'error'); }
     b.classList.add('on');
     clearTimeout(timer);
