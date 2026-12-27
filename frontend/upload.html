@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Upload Evaluations</title>
 <meta name="description" content="Import faculty evaluation scores from Excel or CSV files.">
-<meta name="theme-color" content="#123a48">
+<meta name="theme-color" content="#222b26">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="GFIS Faculty Evaluation Portal">
 <meta property="og:title" content="Upload Evaluations">
@@ -28,13 +28,13 @@ if (!role || role.toLowerCase() !== 'admin') {
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 .steps{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;list-style:none;margin-bottom:24px}
-.steps li{color:var(--mute);font-weight:600;transition:color .3s}.steps li.on{color:var(--maroon-text);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:8px}.steps li.done{color:var(--good)}.steps li.done::before{content:'✓ '}
+.steps li{color:var(--mute);font-weight:600;transition:color .3s}.steps li.on{color:var(--brand-text);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:8px}.steps li.done{color:var(--good)}.steps li.done::before{content:'✓ '}
 .layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px;align-items:start}
 .fields{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:12px}
 .fields select{margin-top:6px}
-#drop{display:block;width:100%;margin-top:20px;padding:48px 16px;white-space:normal;border:2px dashed hsl(224 60% 70%);border-radius:12px;background:var(--hover);transition:transform .25s var(--ease),background .25s,border-color .25s}
-#drop:hover{border-color:var(--maroon-text)}
-#drop.over{background:var(--maroon-soft);border-style:solid;border-color:var(--maroon-text);transform:scale(1.015)}
+#drop{display:block;width:100%;margin-top:20px;padding:48px 16px;white-space:normal;border:2px dashed color-mix(in srgb,var(--brand-text) 45%,transparent);border-radius:12px;background:var(--hover);transition:transform .25s var(--ease),background .25s,border-color .25s}
+#drop:hover{border-color:var(--brand-text)}
+#drop.over{background:var(--brand-soft);border-style:solid;border-color:var(--brand-text);transform:scale(1.015)}
 #preview{margin-top:24px;overflow:clip}
 #preview:not([hidden]){animation:wipe .45s var(--ease)}
 #sheets p{margin:8px 0;overflow-wrap:anywhere}

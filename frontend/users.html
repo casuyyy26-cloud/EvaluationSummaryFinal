@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Manage Users</title>
 <meta name="description" content="Create accounts and manage school years for the evaluation portal.">
-<meta name="theme-color" content="#123a48">
+<meta name="theme-color" content="#222b26">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="GFIS Faculty Evaluation Portal">
 <meta property="og:title" content="Manage Users">
@@ -133,7 +133,7 @@ async function fetchUsers() {
       body.innerHTML = users.map(u => {
         const admin = u.role.toLowerCase() === 'admin', mine = u.email === me;
         return `<tr data-id="${u.id}"><td>${esc(u.name)}</td><td>${esc(u.email)}</td>
-          <td><span class="tag ${admin ? 'maroon' : ''}">${admin ? 'Admin' : 'Teacher'}</span>${mine ? '' : `<button class="more" aria-label="Show delete for ${esc(u.name)}">${ui.icons.more}</button>`}</td>
+          <td><span class="tag ${admin ? 'brand' : ''}">${admin ? 'Admin' : 'Teacher'}</span>${mine ? '' : `<button class="more" aria-label="Show delete for ${esc(u.name)}">${ui.icons.more}</button>`}</td>
           <td>${mine ? '<span class="small">You</span>' : `<button class="btn" data-del data-ask="Delete the account of ${esc(u.name)}" aria-label="Hold to delete ${esc(u.name)}">Delete</button>`}</td></tr>`;
       }).join('');
       update();

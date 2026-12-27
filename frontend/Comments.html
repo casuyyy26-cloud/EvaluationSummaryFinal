@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Faculty Comments</title>
 <meta name="description" content="What students say about their teachers, grouped by tone and theme.">
-<meta name="theme-color" content="#123a48">
+<meta name="theme-color" content="#222b26">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="GFIS Faculty Evaluation Portal">
 <meta property="og:title" content="Faculty Comments">
@@ -27,22 +27,22 @@ if (!role) window.location.href = 'index.html';
 .two.main{grid-template-columns:minmax(260px,1fr) 2.7fr;align-items:start}
 .sent{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
 #heart{width:132px;flex:none;overflow:visible}
-#heart .glass{fill:var(--track);stroke:var(--maroon-text);stroke-width:3}
+#heart .glass{fill:var(--track);stroke:var(--brand-text);stroke-width:3}
 .big{font-size:34px;font-weight:700;line-height:1.2}
 #tones{display:flex;flex-direction:column;align-items:flex-start;margin-left:auto}
 .chip{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:4px 12px;margin:6px 6px 0 0;font-size:13px;font-weight:500;background:var(--surface)}
 .Positive{background:var(--good-soft);color:var(--good);border-color:transparent}.Constructive{background:var(--warn-soft);color:var(--warn);border-color:transparent}.Neutral{background:var(--track);color:var(--ink);border-color:transparent}
 #faculty{max-height:70vh;max-height:70svh;overflow-y:auto;margin:0 -8px;padding:3px 8px}
 .person{display:flex;align-items:center;gap:12px;width:100%;text-align:left;white-space:normal;background:none;border:0;border-left:4px solid transparent;border-bottom:1px solid var(--line);padding:12px 8px;font-weight:500;transition:background .25s,border-color .25s}
-.person:hover,.person.on{background:var(--hover)}.person.on{border-left-color:var(--maroon-text)}
+.person:hover,.person.on{background:var(--hover)}.person.on{border-left-color:var(--brand-text)}
 .person:focus-visible{outline-offset:-3px}
 .person>span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}.person small{display:block}
-.meter{width:60px;height:8px;background:var(--track);border-radius:5px;overflow:hidden}.meter i{display:block;height:100%;background:#12ad7d}
+.meter{width:60px;height:8px;background:var(--track);border-radius:5px;overflow:hidden}.meter i{display:block;height:100%;background:var(--bar)}
 #title{scroll-margin-top:16px}
 /* The opening quote mark hangs in the margin, so every line of text shares one edge */
 .remark{border:1px solid var(--line);border-radius:10px;padding:16px 18px 14px 40px;margin-top:12px;background:var(--surface-2)}
 .remark blockquote{position:relative;line-height:1.55;overflow-wrap:anywhere}
-.remark blockquote::before{content:'\201C';position:absolute;right:calc(100% + 6px);top:-.05em;font:700 34px/1 Georgia,serif;color:var(--maroon-text)}
+.remark blockquote::before{content:'\201C';position:absolute;right:calc(100% + 6px);top:-.05em;font:700 34px/1 Georgia,serif;color:var(--brand-text)}
 .remark figcaption{margin-top:4px}.remark figcaption small{margin-right:10px}
 @media(max-width:850px){.two,.two.main{grid-template-columns:minmax(0,1fr)}#faculty{max-height:45vh;max-height:45svh}#tones{margin-left:0}}
 </style>
@@ -59,7 +59,7 @@ if (!role) window.location.href = 'index.html';
     <section class="panel wipe"><h3>Sentiment breakdown</h3><div class="sent">
       <svg id="heart" viewBox="0 0 120 112" role="img" aria-label="Heart filled to the share of positive comments">
         <defs><clipPath id="hc"><path d="M60 106C20 78 5 58 5 36 5 18 18 6 33 6c11 0 21 6 27 16C66 12 76 6 87 6c15 0 28 12 28 30 0 22-15 42-55 70z"/></clipPath>
-        <linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="hsl(351 75% 58%)"/><stop offset=".2" stop-color="hsl(351 74% 55%)"/><stop offset=".5" stop-color="hsl(351 72% 46%)"/><stop offset=".8" stop-color="hsl(351 70% 36%)"/><stop offset="1" stop-color="hsl(351 70% 32%)"/></linearGradient></defs>
+        <linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--heart-1)"/><stop offset=".25" style="stop-color:color-mix(in oklab,var(--heart-1) 86%,var(--heart-2))"/><stop offset=".5" style="stop-color:color-mix(in oklab,var(--heart-1) 50%,var(--heart-2))"/><stop offset=".75" style="stop-color:color-mix(in oklab,var(--heart-1) 14%,var(--heart-2))"/><stop offset="1" style="stop-color:var(--heart-2)"/></linearGradient></defs>
         <path class="glass" d="M60 106C20 78 5 58 5 36 5 18 18 6 33 6c11 0 21 6 27 16C66 12 76 6 87 6c15 0 28 12 28 30 0 22-15 42-55 70z"/>
         <path id="liquid" clip-path="url(#hc)" fill="url(#hg)" d=""/>
       </svg>
@@ -76,7 +76,6 @@ if (!role) window.location.href = 'index.html';
 <script>
 const $ = id => document.getElementById(id);
 const { esc } = ui;
-const COLORS = ['#2f6fdc','#8a4cf0','#0b7893','#5f6f8c','#0f7f5b'];
 const TYPES = ['Positive','Neutral','Constructive'];
 // Simple keyword tagging (English and Filipino). Edit these lists to tune it.
 const GOOD = /\b(good|great|best|amazing|excellent|nice|fun|creative|clear|kind|helpful|enjoy\w*|love\w*|magaling|mabait|masaya|saya|galing|okay)\b/i;
@@ -133,7 +132,7 @@ function drawList() {
   const html = people.map((p, i) => {
     const n = p.comments.length, good = pct(tally(p.comments, 'Positive'), n);
     return `<button class="person ${i === selected ? 'on' : ''}" data-i="${i}" aria-pressed="${i === selected}">
-      <span class="av" style="background:${COLORS[i % 5]}">${esc(p.name.split(' ').map(w => w[0]).join('').slice(0, 2))}</span>
+      <span class="av">${esc(p.name.split(' ').map(w => w[0]).join('').slice(0, 2))}</span>
       <span>${esc(p.name)}<small>${n ? `${n} remarks, ${good}% positive` : 'No remarks yet'}</small></span>
       <span class="meter"><i style="width:${good}%"></i></span></button>`;
   }).join('') || '<small>No faculty found.</small>';

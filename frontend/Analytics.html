@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Analytics Dashboard</title>
 <meta name="description" content="Charts of faculty evaluation scores by group and school year.">
-<meta name="theme-color" content="#123a48">
+<meta name="theme-color" content="#222b26">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="GFIS Faculty Evaluation Portal">
 <meta property="og:title" content="Analytics Dashboard">
@@ -30,7 +30,7 @@ const userEmail = localStorage.getItem('userEmail');
 <style>
 .filters{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:24px}
 .filters>div{flex:1 1 240px;min-width:0}.filters label,.filter-label{display:block;margin-bottom:6px;font-weight:600;font-size:15px}
-.teacher-label{display:inline-block;padding:10px 16px;border-radius:8px;background:var(--maroon-soft);color:var(--maroon-text);font-weight:700}
+.teacher-label{display:inline-block;padding:10px 16px;border-radius:8px;background:var(--brand-soft);color:var(--brand-text);font-weight:700}
 main>.panel{margin-bottom:24px}
 #chartCard,#tableCard{animation:wipe calc(.6s*var(--pace)) var(--ease)}
 #chartCard,#tableCard,.extra{transition:opacity .2s}
@@ -80,7 +80,7 @@ const token = name => getComputedStyle(document.documentElement).getPropertyValu
 function chartColors() {
     Chart.defaults.color = token('--mute');
     Chart.defaults.borderColor = token('--line');
-    Chart.defaults.font.family = 'Inter, Arial, sans-serif';
+    Chart.defaults.font.family = token('--font');
     Chart.defaults.font.weight = 500;
     if (ui.calm.matches || !ui.pace) Chart.defaults.animation = false;
 }
@@ -91,12 +91,6 @@ let currentFaculty = null;
 let currentYear = null;
 const isAdmin = role.toLowerCase() === 'admin';
 
-const TYPE_COLORS = {
-    'Student': { bg: '#38bdf8', border: '#38bdf8' },
-    'Peer': { bg: '#12ad7d', border: '#12ad7d' },
-    'Head': { bg: '#5a5cf0', border: '#5a5cf0' },
-    'Principal': { bg: '#8b5cf6', border: '#8b5cf6' }
-};
 
 // ─── INIT ─────────────────────────────────────────────
 async function init() {
@@ -262,8 +256,8 @@ async function loadAllFacultyAnalytics() {
         const datasets = ratingTypes.map((type, i) => ({
             label: type,
             data: facultyNames.map(n => facultyMap[n][typeKeys[i]] > 0 ? facultyMap[n][typeKeys[i]] : null),
-            backgroundColor: TYPE_COLORS[type].bg,
-            borderColor:     TYPE_COLORS[type].border,
+            backgroundColor: token(`--c${i + 1}`),
+            borderColor:     token(`--c${i + 1}`),
             borderWidth: 1,
             borderRadius: 4
         }));
@@ -362,10 +356,10 @@ async function loadSingleFacultyAnalytics() {
                 datasets: [{
                     label: 'Score',
                     data: scores,
-                    borderColor: token('--maroon-text'),
-                    backgroundColor: token('--maroon-text'),
+                    borderColor: token('--brand-text'),
+                    backgroundColor: token('--brand-text'),
                     borderWidth: 2,
-                    pointBackgroundColor: token('--maroon-text'),
+                    pointBackgroundColor: token('--brand-text'),
                     pointRadius: 6,
                     tension: 0.3
                 }]
