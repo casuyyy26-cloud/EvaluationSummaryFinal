@@ -4,71 +4,79 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Faculty Comments</title>
+<meta name="description" content="What students say about their teachers, grouped by tone and theme.">
+<meta name="theme-color" content="#123a48">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GFIS Faculty Evaluation Portal">
+<meta property="og:title" content="Faculty Comments">
+<meta property="og:description" content="What students say about their teachers, grouped by tone and theme.">
+<meta property="og:image" content="Asset/JPG/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Green Fields Integrated School Faculty Evaluation Portal">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="Asset/JPG/gfislogo.png">
+<link rel="stylesheet" href="Asset/CSS/theme.css">
+<script src="Asset/js/ui.js"></script>
 <script>
 const role = localStorage.getItem('userRole');
 if (!role) window.location.href = 'index.html';
-function logoutUser() { localStorage.clear(); window.location.href = 'index.html'; }
 </script>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-:root{--ink:#111a33;--mute:#5b6784;--line:#dfe3ee;--maroon:#7c1626;--ease:cubic-bezier(.22,1,.36,1)}
-body{margin:0;background:#f7f8fb;color:var(--ink);font-family:Inter,Arial,sans-serif}
-button,input{font:inherit;color:inherit}button{cursor:pointer}
-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:18px 5%;background:linear-gradient(100deg,#123a48,#111a2e 30%,#161a30 70%,#5c1a2a);color:#fff}
-.brand,.user,.head{display:flex;align-items:center;gap:12px}.brand img{height:50px}h1{font-size:22px;margin:0}
-nav{display:flex;flex-wrap:wrap;gap:4px;background:#ffffff12;padding:6px;border-radius:12px}
-nav a{color:#c5cbdc;text-decoration:none;padding:9px 14px;border-radius:8px;transition:background .25s}
-nav a:hover{background:#ffffff18}nav a.active{background:var(--maroon);color:#fff}
-.user button{background:var(--maroon);color:#fff;border:0;border-radius:8px;padding:9px 16px}.user a{text-decoration:none}
-main{padding:32px 5%}
-.head{flex-wrap:wrap;justify-content:flex-end}.head div{margin-right:auto}h2{margin:0}h3{margin:0 0 14px;font-size:18px}small{color:var(--mute)}
-.control{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 14px}
-#export{color:var(--maroon);border-color:var(--maroon)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:24px}
 .two.main{grid-template-columns:minmax(260px,1fr) 2.7fr;align-items:start}
-.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;min-width:0}
-.sent{display:flex;align-items:center;gap:28px;flex-wrap:wrap;line-height:2}
-.donut{width:150px;height:150px;border-radius:50%;display:grid;place-items:center}
-.donut b{width:112px;height:112px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:28px}
-.chip{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:4px 12px;margin:6px 6px 0 0;font-size:13px;background:#fff}
-.Positive{background:#e7f8ef;color:#137a4b}.Constructive{background:#fff3dc;color:#a35f00}.Neutral{background:#eef0f5;color:#4c5670}
-button.chip.on{background:var(--ink);color:#fff}
-.person{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-left:4px solid transparent;border-bottom:1px solid var(--line);padding:14px 8px;transition:background .25s,border-color .25s}
-.person:hover,.person.on{background:#eef3ff}.person.on{border-left-color:#3457e0}
-.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;flex:none}
-.person span:nth-child(2){flex:1;min-width:0}.person small{display:block}
-.meter{width:60px;height:8px;background:#e8ebf2;border-radius:5px;overflow:hidden}.meter i{display:block;height:100%;background:#12ad7d}
-.remark{border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin-top:12px;background:#fafbfd;animation:rise .45s var(--ease) both}
-.remark p{margin:6px 0;line-height:1.5;overflow-wrap:anywhere}
-:focus-visible{outline:2px solid #4b3fd6;outline-offset:2px}
-@keyframes rise{from{opacity:0;transform:translateY(12px)}}
-@media(max-width:850px){.two,.two.main{grid-template-columns:1fr}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.sent{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+#heart{width:132px;flex:none;overflow:visible}
+#heart .glass{fill:var(--track);stroke:var(--maroon-text);stroke-width:3}
+.big{font-size:34px;font-weight:700;line-height:1.2}
+#tones{display:flex;flex-direction:column;align-items:flex-start;margin-left:auto}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:4px 12px;margin:6px 6px 0 0;font-size:13px;font-weight:500;background:var(--surface)}
+.Positive{background:var(--good-soft);color:var(--good);border-color:transparent}.Constructive{background:var(--warn-soft);color:var(--warn);border-color:transparent}.Neutral{background:var(--track);color:var(--ink);border-color:transparent}
+#faculty{max-height:70vh;max-height:70svh;overflow-y:auto;margin:0 -8px;padding:3px 8px}
+.person{display:flex;align-items:center;gap:12px;width:100%;text-align:left;white-space:normal;background:none;border:0;border-left:4px solid transparent;border-bottom:1px solid var(--line);padding:12px 8px;font-weight:500;transition:background .25s,border-color .25s}
+.person:hover,.person.on{background:var(--hover)}.person.on{border-left-color:var(--maroon-text)}
+.person:focus-visible{outline-offset:-3px}
+.person>span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}.person small{display:block}
+.meter{width:60px;height:8px;background:var(--track);border-radius:5px;overflow:hidden}.meter i{display:block;height:100%;background:#12ad7d}
+#title{scroll-margin-top:16px}
+/* The opening quote mark hangs in the margin, so every line of text shares one edge */
+.remark{border:1px solid var(--line);border-radius:10px;padding:16px 18px 14px 40px;margin-top:12px;background:var(--surface-2)}
+.remark blockquote{position:relative;line-height:1.55;overflow-wrap:anywhere}
+.remark blockquote::before{content:'\201C';position:absolute;right:calc(100% + 6px);top:-.05em;font:700 34px/1 Georgia,serif;color:var(--maroon-text)}
+.remark figcaption{margin-top:4px}.remark figcaption small{margin-right:10px}
+@media(max-width:850px){.two,.two.main{grid-template-columns:minmax(0,1fr)}#faculty{max-height:45vh;max-height:45svh}#tones{margin-left:0}}
 </style>
 </head>
 <body>
 <header></header>
 <main>
-  <div class="head">
-    <div><h2>Qualitative Remarks &amp; Sentiment</h2><small id="count">Loading...</small></div>
-    <input class="control" id="search" placeholder="Search remarks" aria-label="Search remarks">
-    <button class="control" id="export">Export remarks</button>
+  <div class="page-head">
+    <div><h2 data-decode>Remarks and sentiment</h2><small id="count">Loading comments...</small></div>
+    <div class="search" id="searchBox" data-label="Search remarks"></div>
+    <button class="btn" id="export">Export remarks</button>
   </div>
   <div class="two">
-    <section class="panel"><h3>Sentiment breakdown</h3><div class="sent" id="sentiment"></div></section>
-    <section class="panel"><h3>Top mentioned themes</h3><div id="themes"></div></section>
+    <section class="panel wipe"><h3>Sentiment breakdown</h3><div class="sent">
+      <svg id="heart" viewBox="0 0 120 112" role="img" aria-label="Heart filled to the share of positive comments">
+        <defs><clipPath id="hc"><path d="M60 106C20 78 5 58 5 36 5 18 18 6 33 6c11 0 21 6 27 16C66 12 76 6 87 6c15 0 28 12 28 30 0 22-15 42-55 70z"/></clipPath>
+        <linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="hsl(351 75% 58%)"/><stop offset=".2" stop-color="hsl(351 74% 55%)"/><stop offset=".5" stop-color="hsl(351 72% 46%)"/><stop offset=".8" stop-color="hsl(351 70% 36%)"/><stop offset="1" stop-color="hsl(351 70% 32%)"/></linearGradient></defs>
+        <path class="glass" d="M60 106C20 78 5 58 5 36 5 18 18 6 33 6c11 0 21 6 27 16C66 12 76 6 87 6c15 0 28 12 28 30 0 22-15 42-55 70z"/>
+        <path id="liquid" clip-path="url(#hc)" fill="url(#hg)" d=""/>
+      </svg>
+      <div><div class="big" id="heartPct">0%</div><small>of comments are positive</small></div>
+      <div id="tones"></div></div></section>
+    <section class="panel wipe" style="--n:1"><h3>Top mentioned themes</h3><div id="themes"></div></section>
   </div>
   <div class="two main">
     <section class="panel"><h3>Faculty list</h3><div id="faculty"></div></section>
-    <section class="panel"><h3 id="title">Student remarks</h3><div id="filters"></div><div id="remarks"></div></section>
+    <section class="panel"><h3 id="title">Student remarks</h3><div class="seg" id="filters"></div><div id="remarks"></div></section>
   </div>
 </main>
+<script src="Asset/js/header.js"></script>
 <script>
-if ((role || '').toLowerCase() !== 'admin') document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'none');
-
 const $ = id => document.getElementById(id);
-const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const COLORS = ['#3b7df0','#8a4cf0','#12a9cf','#5f6f8c','#12ad7d'];
+const { esc } = ui;
+const COLORS = ['#2f6fdc','#8a4cf0','#0b7893','#5f6f8c','#0f7f5b'];
 const TYPES = ['Positive','Neutral','Constructive'];
 // Simple keyword tagging (English and Filipino). Edit these lists to tune it.
 const GOOD = /\b(good|great|best|amazing|excellent|nice|fun|creative|clear|kind|helpful|enjoy\w*|love\w*|magaling|mabait|masaya|saya|galing|okay)\b/i;
@@ -81,6 +89,7 @@ const THEMES = {
   'Time management': /\btime\b|late|extend|pacing|mabilis/i
 };
 let people = [], selected = 0, filter = 'All';
+const search = ui.search($('searchBox'), drawRemarks);
 
 const toneOf = t => BAD.test(t) ? 'Constructive' : GOOD.test(t) ? 'Positive' : 'Neutral';
 const themesOf = t => Object.keys(THEMES).filter(k => THEMES[k].test(t));
@@ -89,24 +98,46 @@ const pct = (n, total) => total ? Math.round(n / total * 100) : 0;
 
 function drawOverview() {
   const all = people.flatMap(p => p.comments), n = all.length;
-  $('count').textContent = `${n} student comments, tagged by keyword`;
-  const a = pct(tally(all, 'Positive'), n), b = a + pct(tally(all, 'Neutral'), n);
-  const ring = n ? `conic-gradient(#12ad7d 0 ${a}%,#6b7690 0 ${b}%,#f5a20b 0)` : '#e8ebf2';
-  $('sentiment').innerHTML = `<div class="donut" style="background:${ring}"><b>${n}</b></div><div>${TYPES.map(t =>
-    `<span class="chip ${t}">${pct(tally(all, t), n)}% ${t} (${tally(all, t)})</span><br>`).join('')}</div>`;
+  ui.odo($('count'), `${n} student comments, tagged by keyword`);
+  const good = pct(tally(all, 'Positive'), n);
+  ui.odo($('heartPct'), `${good}%`);
+  slosh(good);
+  $('tones').innerHTML = TYPES.map(t => `<span class="chip ${t}">${pct(tally(all, t), n)}% ${t} (${tally(all, t)})</span>`).join('');
   $('themes').innerHTML = Object.keys(THEMES).map(k => [k, all.filter(c => c.themes.includes(k)).length])
     .filter(x => x[1]).sort((x, y) => y[1] - x[1])
     .map(([k, v]) => `<span class="chip">${k} <b>${v}</b></span>`).join('') || '<small>No themes found yet.</small>';
 }
 
+// The heart fills to the share of positive comments. The liquid sloshes, then settles flat.
+let sloshing = 0;
+function slosh(percent) {
+  cancelAnimationFrame(sloshing);
+  const start = performance.now(), from = slosh.at ?? 0, liquid = $('liquid');
+  slosh.at = percent;
+  const surface = (level, tilt, wave, t) => {
+    const y = x => 108 - level + tilt * (x - 60) / 60 + wave * Math.sin(x / 13 + t * 7);
+    return `M0 120V${y(0).toFixed(1)}${Array.from({ length: 16 }, (_, i) => `L${(i + 1) * 7.5} ${y((i + 1) * 7.5).toFixed(1)}`).join('')}V120Z`;
+  };
+  const full = percent;
+  if (ui.calm.matches || !ui.pace) return liquid.setAttribute('d', surface(full, 0, 0, 0));
+  sloshing = requestAnimationFrame(function step(now) {
+    const t = (now - start) / 1000, calm = Math.exp(-1.7 * t);
+    const rise = 1 - Math.exp(-4 * t);
+    liquid.setAttribute('d', surface(from + (full - from) * rise, 13 * calm * Math.sin(t * 7.5), 3.5 * calm, t));
+    if (t < 3) sloshing = requestAnimationFrame(step);
+    else liquid.setAttribute('d', surface(full, 0, 0, 0));
+  });
+}
+
 function drawList() {
-  $('faculty').innerHTML = people.map((p, i) => {
+  const html = people.map((p, i) => {
     const n = p.comments.length, good = pct(tally(p.comments, 'Positive'), n);
-    return `<button class="person ${i === selected ? 'on' : ''}" data-i="${i}">
+    return `<button class="person ${i === selected ? 'on' : ''}" data-i="${i}" aria-pressed="${i === selected}">
       <span class="av" style="background:${COLORS[i % 5]}">${esc(p.name.split(' ').map(w => w[0]).join('').slice(0, 2))}</span>
-      <span>${esc(p.name)}<small>${n ? `${n} remarks, ${good}% positive` : 'Pending'}</small></span>
+      <span>${esc(p.name)}<small>${n ? `${n} remarks, ${good}% positive` : 'No remarks yet'}</small></span>
       <span class="meter"><i style="width:${good}%"></i></span></button>`;
   }).join('') || '<small>No faculty found.</small>';
+  ui.handoff($('faculty'), () => { $('faculty').innerHTML = html; });
 }
 
 function drawRemarks() {
@@ -114,26 +145,40 @@ function drawRemarks() {
   if (!p) { $('remarks').innerHTML = '<p>No comments found.</p>'; return; }
   $('title').textContent = `${p.name}: student remarks`;
   $('filters').innerHTML = ['All', ...TYPES].map(t =>
-    `<button class="chip ${t === filter ? 'on' : t}" data-t="${t}">${t} (${t === 'All' ? p.comments.length : tally(p.comments, t)})</button>`).join('');
-  const q = $('search').value.toLowerCase(), groups = new Map();
-  p.comments.filter(c => (filter === 'All' || c.tone === filter) && c.text.toLowerCase().includes(q))
+    `<button class="${t === filter ? 'on' : ''}" data-t="${t}" aria-pressed="${t === filter}"><span>${t} (${t === 'All' ? p.comments.length : tally(p.comments, t)})</span></button>`).join('');
+  ui.glide($('filters'));
+  const q = search.value.trim(), groups = new Map();
+  p.comments.filter(c => (filter === 'All' || c.tone === filter) && c.text.toLowerCase().includes(q.toLowerCase()))
     .forEach(c => {
       const key = c.text.toLowerCase();
       if (!groups.has(key)) groups.set(key, { ...c, times: 0 });
       groups.get(key).times++;
     });
-  $('remarks').innerHTML = [...groups.values()].map((c, i) =>
-    `<div class="remark" style="animation-delay:${Math.min(i, 10) * 45}ms"><small>Student reviewer</small><p>${esc(c.text)}</p>
-    <span class="chip ${c.tone}">${c.tone}</span>${c.times > 1 ? `<span class="chip">Said ${c.times} times</span>` : ''}${c.themes.map(t => `<span class="chip">${t}</span>`).join('')}</div>`
-  ).join('') || '<p>No remarks match.</p>';
+  const html = [...groups.values()].map(c =>
+    `<figure class="remark"><blockquote>${ui.highlight(c.text, q)}</blockquote>
+    <figcaption><small>Student reviewer</small><span class="chip ${c.tone}">${c.tone}</span>${c.times > 1 ? `<span class="chip">Said ${c.times} times</span>` : ''}${c.themes.map(t => `<span class="chip">${t}</span>`).join('')}</figcaption></figure>`
+  ).join('') || '<p style="margin-top:16px">No remarks match.</p>';
+  ui.handoff($('remarks'), () => { $('remarks').innerHTML = html; });
 }
 
 $('faculty').onclick = e => {
   const b = e.target.closest('[data-i]');
-  if (b) { selected = +b.dataset.i; filter = 'All'; drawList(); drawRemarks(); }
+  if (!b) return;
+  // Only the highlight moves, so the list keeps its scroll position and focus
+  $('faculty').querySelectorAll('.person').forEach(p => { p.classList.toggle('on', p === b); p.setAttribute('aria-pressed', p === b); });
+  selected = +b.dataset.i;
+  filter = 'All';
+  drawRemarks();
+  if (innerWidth <= 850) $('title').scrollIntoView({ behavior: ui.calm.matches ? 'auto' : 'smooth', block: 'start' });
 };
-$('filters').onclick = e => { if (e.target.dataset.t) { filter = e.target.dataset.t; drawRemarks(); } };
-$('search').oninput = drawRemarks;
+$('filters').onclick = e => {
+  const b = e.target.closest('[data-t]');
+  if (!b) return;
+  filter = b.dataset.t;
+  drawRemarks();
+  $('filters').querySelector('.on').focus();
+};
+$('heart').onpointerenter = () => slosh(slosh.at ?? 0);
 $('export').onclick = () => {
   const cell = v => { v = String(v); if (/^[=+\-@]/.test(v)) v = "'" + v; return `"${v.replace(/"/g, '""')}"`; };
   const rows = [['Faculty', 'Department', 'Tag', 'Remark'], ...people.flatMap(p => p.comments.map(c => [p.name, p.department, c.tone, c.text]))];
@@ -141,6 +186,7 @@ $('export').onclick = () => {
   a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\n')], { type: 'text/csv' }));
   a.download = 'faculty-remarks.csv';
   a.click();
+  ui.toast('Exported all remarks to faculty-remarks.csv');
 };
 
 async function loadComments() {
@@ -157,11 +203,13 @@ async function loadComments() {
   } catch (e) {
     console.error(e);
     $('count').textContent = '';
-    $('remarks').innerHTML = '<p style="color:#b00020">Server connection failed. Check that the backend is running.</p>';
+    $('faculty').innerHTML = $('tones').innerHTML = $('themes').innerHTML = '';
+    $('remarks').innerHTML = '<p class="msg bad">Could not load comments. Check that the server is running, then refresh.</p>';
   }
 }
+$('faculty').innerHTML = ui.skeleton(5, 56);
+$('remarks').innerHTML = ui.skeleton(3, 96);
 loadComments();
 </script>
-<script src="Asset/JS/header.js"></script>
 </body>
 </html>

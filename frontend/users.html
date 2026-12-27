@@ -1,324 +1,231 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manage Users</title>
-    <link rel="stylesheet" href="Asset/CSS/styles.css">
-    
-    <script>
-        const role = localStorage.getItem('userRole');
-        const currentUserEmail = localStorage.getItem('userEmail');
-        if (!role || role.toLowerCase() !== 'admin') {
-            alert("Security Redirect: You do not have permission to view this page.");
-            window.location.href = 'summary.html';
-        }
-        function logoutUser() {
-            localStorage.clear();
-            window.location.href = 'index.html';
-        }
-    </script>
-
-    <style>
-        body { background-color: #f0f4f0; font-family: 'Arial', sans-serif; margin: 0; }
-        header { display: flex; justify-content: space-between; align-items: center; padding: 15px 40px; background-color: #fff; border-bottom: 1px solid #ddd; }
-        .brand { display: flex; align-items: center; gap: 15px; }
-        .gfislogosummary { height: 50px; }
-        nav a { margin: 0 15px; text-decoration: none; color: #333; font-weight: bold; }
-        nav a.active { color: #800000; border-bottom: 2px solid #800000; }
-        .logout-btn { background: #3f0d12; color: white; padding: 8px 20px; text-decoration: none; border-radius: 5px; cursor: pointer; border: none; font-size: 16px;}
-        .card-avatar { display: flex; align-items: center; justify-content: center; font-weight: bold; border-radius: 50%; }
-
-        .dashboard-container { display: flex; gap: 30px; max-width: 1200px; margin: 40px auto 0; padding: 0 20px; }
-        .form-card { flex: 1; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); height: fit-content; }
-        .table-card { flex: 2; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
-        
-        h2 { color: #800000; margin-bottom: 20px; border-bottom: 2px solid #eee; padding-bottom: 10px; }
-        .input-group { margin-bottom: 15px; }
-        label { display: block; margin-bottom: 5px; font-weight: bold; color: #555; }
-        input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
-        
-        .btn-submit { width: 100%; padding: 12px; background: #800000; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; margin-top: 10px;}
-        .btn-submit:hover { background: #5d0000; }
-        
-        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
-        th { background: #800000; color: white; padding: 12px; text-align: left; font-size: 13px; }
-        td { padding: 10px 12px; border-bottom: 1px solid #eee; font-size: 13px; vertical-align: middle; }
-        tr:last-child td { border-bottom: none; }
-        .badge-admin { background: #ffebee; color: #c62828; padding: 4px 10px; border-radius: 15px; font-size: 12px; font-weight: bold; }
-        .badge-teacher { background: #e3f2fd; color: #1565c0; padding: 4px 10px; border-radius: 15px; font-size: 12px; font-weight: bold; }
-        .btn-delete { background: #f44336; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; }
-        .btn-delete:hover { background: #d32f2f; }
-        .btn-disabled { background: #ccc; color: #666; cursor: not-allowed; }
-
-        /* School year list */
-        .year-list-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #e0e0e0; }
-        .year-list-item:last-child { border-bottom: none; }
-        .year-text { font-weight: bold; color: #333; }
-        .btn-year-delete { background: #f44336; color: white; border: none; padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 12px; }
-        .btn-year-delete:hover { background: #d32f2f; }
-
-        /* Confirm modal */
-        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 1000; align-items: center; justify-content: center; }
-        .modal-overlay.active { display: flex; }
-        .modal-confirm { background: white; border-radius: 12px; padding: 30px; max-width: 420px; width: 90%; box-shadow: 0 10px 40px rgba(0,0,0,0.2); }
-        .modal-confirm h3 { margin: 0 0 10px; color: #c62828; }
-        .modal-confirm p { color: #555; font-size: 14px; margin: 0 0 24px; line-height: 1.6; }
-        .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
-        .btn-cancel { background: #eee; color: #555; border: none; padding: 9px 18px; border-radius: 5px; cursor: pointer; font-weight: bold; }
-        .btn-confirm-delete { background: #f44336; color: white; border: none; padding: 9px 18px; border-radius: 5px; cursor: pointer; font-weight: bold; }
-        .btn-confirm-delete:hover { background: #d32f2f; }
-
-        /* Toast */
-        .toast { position: fixed; bottom: 30px; right: 30px; background: #333; color: white; padding: 12px 22px; border-radius: 8px; font-size: 14px; opacity: 0; transform: translateY(10px); transition: all 0.3s; z-index: 9999; pointer-events: none; }
-        .toast.show { opacity: 1; transform: translateY(0); }
-        .toast.success { background: #2e7d32; }
-        .toast.error { background: #c62828; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manage Users</title>
+<meta name="description" content="Create accounts and manage school years for the evaluation portal.">
+<meta name="theme-color" content="#123a48">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GFIS Faculty Evaluation Portal">
+<meta property="og:title" content="Manage Users">
+<meta property="og:description" content="Create accounts and manage school years for the evaluation portal.">
+<meta property="og:image" content="Asset/JPG/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Green Fields Integrated School Faculty Evaluation Portal">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="Asset/JPG/gfislogo.png">
 <link rel="stylesheet" href="Asset/CSS/theme.css">
+<script src="Asset/js/ui.js"></script>
+<script>
+const role = localStorage.getItem('userRole');
+if (!role || role.toLowerCase() !== 'admin') {
+  alert("Security Redirect: You do not have permission to view this page.");
+  window.location.href = 'summary.html';
+}
+</script>
+<style>
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:24px;align-items:start}
+.side{display:grid;gap:24px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}.tools select{width:auto}
+.hint{margin-bottom:8px}
+.more{display:none}
+.year-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);overflow:hidden}
+.year-row:last-child{border:0}
+#yearList{margin-top:10px}
+.modal h3{color:var(--bad)}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.layout>.panel{order:-1}}
+/* Phones: slide a row left and its Delete button stretches out behind it */
+@media(max-width:700px){
+  #users thead{display:none}
+  #users tbody{display:block}
+  #users tr{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;overflow:hidden;touch-action:pan-y;padding:8px 0;border-bottom:1px solid var(--line)}
+  #users td{border:0;padding:2px 4px;transform:translateX(calc(var(--pull,0px) - var(--x)))}
+  #users td:nth-child(1){font-weight:600}
+  #users td:nth-child(2){grid-row:2;font-size:14px;font-weight:500;color:var(--mute)}
+  #users td:nth-child(3){grid-area:1/2/3/3;display:flex;align-items:center;gap:4px}
+  #users td:nth-child(4){position:absolute;right:0;top:4px;bottom:4px;width:var(--x);padding:0;transform:none;overflow:hidden}
+  #users tr:not(.swiped) td:nth-child(4) button{visibility:hidden}
+  #users tr:active td:nth-child(4) button,#users tr[style*="--x"] td:nth-child(4) button{visibility:visible}
+  #users td:nth-child(4) .btn{width:100%;height:100%;padding:0}
+  #users .more{display:grid;place-items:center;width:44px;height:44px;border:0;background:none;border-radius:8px;color:var(--mute)}
+  .swiped .more svg{transform:rotate(180deg)}
+  #users td[colspan]{grid-column:1/-1}
+}
+</style>
 </head>
 <body>
-
-    <div class="toast" id="toast"></div>
-
-    <!-- Confirm Delete Year Modal -->
-    <div class="modal-overlay" id="confirmYearModal">
-        <div class="modal-confirm">
-            <h3>⚠️ Delete School Year</h3>
-            <p id="confirmYearMsg"></p>
-            <div class="modal-actions">
-                <button class="btn-cancel" onclick="closeConfirmYear()">Cancel</button>
-                <button class="btn-confirm-delete" onclick="confirmDeleteYear()">Yes, Delete Everything</button>
-            </div>
-        </div>
+<header></header>
+<main>
+  <div class="page-head"><h2 data-decode>Manage users</h2></div>
+  <div class="layout">
+    <div class="side">
+      <section class="panel wipe">
+        <h2>Create an account</h2>
+        <form id="createUserForm">
+          <div class="field"><label for="newName">Full name</label><input type="text" id="newName" required placeholder="e.g. Juan Dela Cruz"></div>
+          <div class="field"><label for="newEmail">Email address</label><input type="email" id="newEmail" required placeholder="name@gfis.edu.ph"></div>
+          <div class="field"><label for="newPassword">Temporary password</label><input type="text" class="code" id="newPassword" required value="Welcome2026"></div>
+          <div class="field"><label for="newRole">Account role</label><select id="newRole">
+            <option value="teacher">Teacher (view only)</option><option value="admin">Admin (full access)</option></select></div>
+          <button type="submit" class="btn primary wide" data-magnetic>Create account</button>
+          <p id="formMsg" class="msg" role="alert"></p>
+        </form>
+      </section>
+      <section class="panel wipe" style="--n:2">
+        <h2>School years</h2>
+        <p class="small" style="margin-bottom:12px">Add future school years so they appear in the upload and summary filters.</p>
+        <form id="addYearForm">
+          <div class="field"><label for="newYearInput">New school year</label><input type="text" class="code" id="newYearInput" required placeholder="e.g. 2026-2027"></div>
+          <button type="submit" class="btn wide">Add school year</button>
+          <p id="yearMsg" class="msg" role="alert"></p>
+        </form>
+        <div id="yearList"></div>
+      </section>
     </div>
+    <section class="panel wipe" style="--n:1">
+      <h2>Active system users</h2>
+      <div class="pills" id="pills"><span class="pill">Users: <b>0</b></span><span class="pill">Admins: <b>0</b></span><span class="pill">Teachers: <b>0</b></span></div>
+      <div class="tools"><select id="roleFilter" aria-label="Role"><option value="">All roles</option><option>Admin</option><option>Teacher</option></select><div class="search" id="find" data-label="Search users"></div></div>
+      <p class="small hint">To delete an account, press and hold its Delete button.</p>
+      <table id="users">
+        <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Action</th></tr></thead>
+        <tbody id="userTableBody"><tr><td colspan="4"><span class="sk" style="height:220px"></span></td></tr></tbody>
+      </table>
+    </section>
+  </div>
+</main>
 
-    <header></header>
+<div class="modal-overlay" id="confirmYear" role="dialog" aria-modal="true" aria-labelledby="yearTitle">
+  <div class="modal panel">
+    <h3 id="yearTitle"></h3>
+    <p>This deletes <b>all evaluation data</b> for that year: summaries, comments, ratings and grade breakdowns. <b>It cannot be undone.</b> To hide a year and keep its data, archive it instead.</p>
+    <div class="modal-actions"><button class="btn" id="yearNo">Cancel</button><button class="btn" id="yearYes" data-ask="Delete this school year and all its data">Hold to delete everything</button></div>
+  </div>
+</div>
 
-    <div class="dashboard-container">
-        <!-- Create User Form -->
-        <div class="form-card">
-            <h2>Create New Account</h2>
-            <form id="createUserForm">
-                <div class="input-group">
-                    <label>Full Name</label>
-                    <input type="text" id="newName" required placeholder="e.g. Juan Dela Cruz">
-                </div>
-                <div class="input-group">
-                    <label>Email Address</label>
-                    <input type="email" id="newEmail" required placeholder="name@gfis.edu.ph">
-                </div>
-                <div class="input-group">
-                    <label>Temporary Password</label>
-                    <input type="text" id="newPassword" required value="Welcome2026">
-                </div>
-                <div class="input-group">
-                    <label>Account Role</label>
-                    <select id="newRole">
-                        <option value="teacher">Teacher (View Only)</option>
-                        <option value="admin">Admin (Full Access)</option>
-                    </select>
-                </div>
-                <button type="submit" class="btn-submit">Create Account</button>
-                <p id="formMsg" style="text-align:center; margin-top:10px; font-weight:bold;"></p>
-            </form>
-        </div>
+<script src="Asset/js/header.js"></script>
+<script>
+const API = 'http://localhost:3000/api';
+const $ = id => document.getElementById(id);
+const { esc } = ui;
+const me = localStorage.getItem('userEmail');
+const body = $('userTableBody'), pick = $('roleFilter');
+const find = ui.search($('find'), update);
+let yearToDelete = null;
 
-        <!-- Users Table -->
-        <div class="table-card">
-            <h2>Active System Users</h2>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Name</th>
-                        <th>Email</th>
-                        <th>Role</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-                <tbody id="userTableBody">
-                    <tr><td colspan="4" style="text-align:center;">Loading users...</td></tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
+async function call(path, options) {
+  const res = await fetch(API + path, options);
+  const data = await res.json();
+  if (!res.ok) throw Object.assign(new Error(data.error || 'Something went wrong.'), { known: true });
+  return data;
+}
+const post = (path, data) => call(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+const why = err => err.known ? err.message : 'No connection to the server. Check that it is running.';
+function say(id, text, tone = 'bad') { $(id).textContent = text; $(id).className = 'msg ' + tone; }
 
-    <!-- School Years -->
-    <div class="dashboard-container" style="margin-top: 30px; margin-bottom: 50px;">
-        <div class="form-card" style="flex: 1; background: #e8f5e9; border: 1px solid #c8e6c9;">
-            <h2 style="color: #2e7d32; border-bottom-color: #c8e6c9;">Manage School Years</h2>
-            <p style="font-size: 13px; color: #555; margin-bottom: 15px;">Add future school years so they appear in the upload and summary filters automatically.</p>
-            <form id="addYearForm">
-                <div class="input-group">
-                    <input type="text" id="newYearInput" required placeholder="e.g. 2026-2027">
-                </div>
-                <button type="submit" class="btn-submit" style="background-color: #2e7d32;">Add School Year</button>
-                <p id="yearMsg" style="text-align:center; margin-top:10px; font-weight:bold;"></p>
-            </form>
-            <h4 style="margin-top: 20px; color: #2e7d32;">School Years:</h4>
-            <div id="yearList" style="margin-top: 10px;">
-                <p style="color:#999;">Loading...</p>
-            </div>
-        </div>
-        <div style="flex: 2;"></div>
-    </div>
+// ---------- Users ----------
+async function fetchUsers() {
+  try {
+    const users = await call('/users');
+    ui.handoff($('users'), () => {
+      body.innerHTML = users.map(u => {
+        const admin = u.role.toLowerCase() === 'admin', mine = u.email === me;
+        return `<tr data-id="${u.id}"><td>${esc(u.name)}</td><td>${esc(u.email)}</td>
+          <td><span class="tag ${admin ? 'maroon' : ''}">${admin ? 'Admin' : 'Teacher'}</span>${mine ? '' : `<button class="more" aria-label="Show delete for ${esc(u.name)}">${ui.icons.more}</button>`}</td>
+          <td>${mine ? '<span class="small">You</span>' : `<button class="btn" data-del data-ask="Delete the account of ${esc(u.name)}" aria-label="Hold to delete ${esc(u.name)}">Delete</button>`}</td></tr>`;
+      }).join('');
+      update();
+    });
+    body.querySelectorAll('[data-del]').forEach(b => ui.hold(b, () => deleteUser(b.closest('tr'))));
+  } catch (err) {
+    console.error(err);
+    body.innerHTML = '<tr><td colspan="4" class="msg bad">Could not load users. Check that the server is running.</td></tr>';
+  }
+}
+function update() {
+  const rows = [...body.querySelectorAll('[data-id]')], role = r => r.querySelector('.tag').textContent;
+  const count = name => rows.filter(r => role(r) === name).length;
+  [rows.length, count('Admin'), count('Teacher')].forEach((n, i) => ui.odo($('pills').querySelectorAll('.pill>b')[i], n));
+  rows.forEach(r => {
+    const text = r.cells[0].textContent + ' ' + r.cells[1].textContent;
+    r.hidden = !(text.toLowerCase().includes(find.value.trim().toLowerCase()) && (!pick.value || role(r) === pick.value));
+  });
+}
+async function deleteUser(row) {
+  const name = row.cells[0].textContent;
+  try {
+    await call(`/users/${row.dataset.id}`, { method: 'DELETE' });
+    ui.toast(`${name}'s account was deleted.`);
+    await ui.collapse(row);
+    update();
+  } catch (err) { console.error(err); ui.toast(`${name}'s account was not deleted. ${why(err)}`, 'error'); }
+}
+$('createUserForm').onsubmit = async e => {
+  e.preventDefault();
+  const form = e.target, btn = form.querySelector('.btn');
+  if (btn.getAttribute('aria-busy')) return;
+  const bar = ui.progress(btn), name = $('newName').value;
+  bar.wait();
+  say('formMsg', '');
+  try {
+    await post('/signup', { name, email: $('newEmail').value, password: $('newPassword').value, role: $('newRole').value });
+    await bar.seen();
+    bar.reset();
+    form.reset();
+    fetchUsers();
+    ui.success(form.closest('.panel'), 'Account created', `${name} can now sign in.`);
+  } catch (err) { bar.reset(); say('formMsg', `Account not created. ${why(err)}`); }
+};
 
-    <script>
-        let yearToDelete = null;
+// ---------- School years ----------
+async function fetchSchoolYears() {
+  try {
+    const years = await call('/school-years/all');
+    ui.handoff($('yearList'), () => {
+      $('yearList').innerHTML = years.map(y => `<div class="year-row" data-year="${esc(y.Year_String)}"><span><b>S.Y ${esc(y.Year_String)}</b>${y.is_archived ? ' <span class="tag warn">Archived</span>' : ''}</span>
+        <button class="btn" aria-label="Delete school year ${esc(y.Year_String)}">Delete</button></div>`).join('') || '<p class="small">No school years yet.</p>';
+    });
+  } catch (err) { console.error(err); $('yearList').innerHTML = '<p class="msg bad">Could not load school years.</p>'; }
+}
+$('addYearForm').onsubmit = async e => {
+  e.preventDefault();
+  const btn = e.target.querySelector('.btn'), year = $('newYearInput').value.trim();
+  if (btn.getAttribute('aria-busy')) return;
+  const bar = ui.progress(btn);
+  bar.wait();
+  say('yearMsg', '');
+  try {
+    await post('/school-years', { year });
+    $('newYearInput').value = '';
+    fetchSchoolYears();
+    bar.done(`Added ${year}`);
+  } catch (err) { bar.reset(); say('yearMsg', `Year not added. ${why(err)}`); }
+};
+$('yearList').onclick = e => {
+  const row = e.target.closest('.btn')?.closest('.year-row');
+  if (!row) return;
+  yearToDelete = row;
+  $('yearTitle').textContent = `Delete school year ${row.dataset.year}?`;
+  ui.openModal($('confirmYear'));
+};
+$('yearNo').onclick = () => ui.closeModal($('confirmYear'));
+ui.hold($('yearYes'), async () => {
+  const row = yearToDelete, year = row.dataset.year;
+  ui.closeModal($('confirmYear'));
+  try {
+    await post(`/school-years/delete/${encodeURIComponent(year)}`, {});
+    ui.toast(`${year} and all its data were deleted.`);
+    ui.collapse(row);
+  } catch (err) { console.error(err); ui.toast(`${year} was not deleted. ${why(err)}`, 'error'); }
+});
 
-        // ── USERS TABLE ───────────────────────────────────────
-        async function fetchUsers() {
-            try {
-                const res = await fetch('http://localhost:3000/api/users');
-                const users = await res.json();
-                const tbody = document.getElementById('userTableBody');
-                tbody.innerHTML = '';
-                users.forEach(user => {
-                    const isMe = user.email === currentUserEmail;
-                    const roleBadge = user.role.toLowerCase() === 'admin'
-                        ? `<span class="badge-admin">Admin</span>`
-                        : `<span class="badge-teacher">Teacher</span>`;
-                    const deleteBtn = isMe
-                        ? `<button class="btn-delete btn-disabled" disabled>Active</button>`
-                        : `<button class="btn-delete" onclick="deleteUser(${user.id}, '${user.name}')">Delete</button>`;
-                    tbody.innerHTML += `
-                        <tr>
-                            <td>${user.name}</td>
-                            <td>${user.email}</td>
-                            <td>${roleBadge}</td>
-                            <td>${deleteBtn}</td>
-                        </tr>`;
-                });
-            } catch (err) {
-                document.getElementById('userTableBody').innerHTML = '<tr><td colspan="4" style="color:red; text-align:center;">Failed to load users.</td></tr>';
-            }
-        }
-
-        document.getElementById('createUserForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const msg = document.getElementById('formMsg');
-            msg.innerText = "Creating..."; msg.style.color = "blue";
-            const data = {
-                name: document.getElementById('newName').value,
-                email: document.getElementById('newEmail').value,
-                password: document.getElementById('newPassword').value,
-                role: document.getElementById('newRole').value
-            };
-            try {
-                const res = await fetch('http://localhost:3000/api/signup', {
-                    method: 'POST', headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(data)
-                });
-                const result = await res.json();
-                if (res.ok) {
-                    msg.innerText = "✅ Account created!"; msg.style.color = "green";
-                    document.getElementById('createUserForm').reset();
-                    document.getElementById('newPassword').value = "Welcome2026";
-                    fetchUsers();
-                } else { msg.innerText = "❌ " + result.error; msg.style.color = "red"; }
-            } catch (err) { msg.innerText = "❌ Network Error."; msg.style.color = "red"; }
-        });
-
-        async function deleteUser(id, name) {
-            if (!confirm(`Are you sure you want to delete ${name}'s account?`)) return;
-            try {
-                const res = await fetch(`http://localhost:3000/api/users/${id}`, { method: 'DELETE' });
-                if (res.ok) { showToast(`${name}'s account deleted.`, 'success'); fetchUsers(); }
-                else alert("Failed to delete user.");
-            } catch (err) { alert("Error connecting to server."); }
-        }
-
-        // ── SCHOOL YEARS ──────────────────────────────────────
-        async function fetchSchoolYears() {
-            try {
-                const res = await fetch('http://localhost:3000/api/school-years/all');
-                const years = await res.json();
-                const container = document.getElementById('yearList');
-                if (years.length === 0) {
-                    container.innerHTML = '<p style="color:#999; font-style:italic;">No school years found.</p>';
-                    return;
-                }
-                container.innerHTML = years.map(y => `
-                    <div class="year-list-item">
-                        <span class="year-text">
-                            S.Y ${y.Year_String}
-                            ${y.is_archived ? '<span style="font-size:11px; color:#ff6f00; margin-left:6px;">(Archived)</span>' : ''}
-                        </span>
-                        <button class="btn-year-delete" data-year="${y.Year_String}" onclick="promptDeleteYear(this.getAttribute('data-year'))">Delete</button>
-                    </div>
-                `).join('');
-            } catch(e) { console.error(e); }
-        }
-
-        document.getElementById('addYearForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const msg = document.getElementById('yearMsg');
-            const yearVal = document.getElementById('newYearInput').value.trim();
-            try {
-                const res = await fetch('http://localhost:3000/api/school-years', {
-                    method: 'POST', headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ year: yearVal })
-                });
-                const data = await res.json();
-                if (res.ok) {
-                    msg.innerText = "✅ " + data.message; msg.style.color = "green";
-                    document.getElementById('newYearInput').value = '';
-                    fetchSchoolYears();
-                } else { msg.innerText = "❌ " + data.error; msg.style.color = "red"; }
-            } catch(err) { msg.innerText = "❌ Network Error"; msg.style.color = "red"; }
-        });
-
-        // ── DELETE YEAR ───────────────────────────────────────
-        function promptDeleteYear(year) {
-            yearToDelete = year;
-            document.getElementById('confirmYearMsg').innerHTML = `
-                You are about to permanently delete <strong>"${year}"</strong>.<br><br>
-                This will also delete <strong>ALL evaluation data</strong> for that year including summaries, comments, ratings, and grade breakdowns.<br><br>
-                <strong style="color:#f44336;">This cannot be undone.</strong>
-            `;
-            document.getElementById('confirmYearModal').classList.add('active');
-        }
-
-        function closeConfirmYear() {
-            yearToDelete = null;
-            document.getElementById('confirmYearModal').classList.remove('active');
-        }
-
-        async function confirmDeleteYear() {
-            if (!yearToDelete) return;
-            const year = yearToDelete;
-            closeConfirmYear();
-            try {
-                const res = await fetch(`http://localhost:3000/api/school-years/delete/${encodeURIComponent(year)}`, {
-                    method: 'POST'
-                });
-                const data = await res.json();
-                if (res.ok) {
-                    showToast(data.message, 'success');
-                    fetchSchoolYears();
-                } else {
-                    showToast(data.error, 'error');
-                }
-            } catch (e) { showToast('Network error.', 'error'); }
-        }
-
-        document.getElementById('confirmYearModal').addEventListener('click', function(e) {
-            if (e.target === this) closeConfirmYear();
-        });
-
-        // ── TOAST ─────────────────────────────────────────────
-        function showToast(msg, type = '') {
-            const toast = document.getElementById('toast');
-            toast.innerText = msg;
-            toast.className = `toast show ${type}`;
-            setTimeout(() => { toast.className = 'toast'; }, 3500);
-        }
-
-        // ── INIT ──────────────────────────────────────────────
-        fetchUsers();
-        fetchSchoolYears();
-    </script>
-<script src="Asset/JS/header.js"></script>
-<script src="Asset/JS/users-ui.js"></script>
+pick.onchange = update;
+ui.swipe(body);
+$('yearList').innerHTML = ui.skeleton(3, 44);
+fetchUsers();
+fetchSchoolYears();
+</script>
 </body>
 </html>

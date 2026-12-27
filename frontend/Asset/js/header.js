@@ -2,40 +2,92 @@
   const old = document.querySelector('body > header');
   const host = document.createElement('div');
   old ? old.replaceWith(host) : document.body.prepend(host);
-  // Shadow DOM keeps page CSS (including styles.css) out of the header
-  // Same font, edge spacing and scrollbar space on every page
-  document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700&display=swap">');
-  document.documentElement.style.scrollbarGutter = 'stable';
-  document.body.style.margin = '0';
+  // Shadow DOM keeps page CSS out of the header. Colour tokens from theme.css still reach it.
   const root = host.attachShadow({ mode: 'open' });
   const admin = (localStorage.getItem('userRole') || '').toLowerCase() === 'admin';
+  const email = localStorage.getItem('userEmail') || '';
   const here = (location.pathname.split('/').pop() || '').toLowerCase();
   const links = [['summary.html','Summary'],['Comments.html','Comments'],['upload.html','Upload',1],
     ['Analytics.html','Analytics',1],['users.html','Manage Users',1],['archive.html','Archive',1]]
     .filter(l => admin || !l[2])
-    .map(([url, label]) => `<a href="${url}"${url.toLowerCase() === here ? ' class="on" aria-current="page"' : ''}>${label}</a>`).join('');
+    .map(([url, label]) => `<a href="${url}"${url.toLowerCase() === here ? ' class="on" aria-current="page"' : ''}><span>${label}</span></a>`).join('');
+  const { icons } = ui;
   root.innerHTML = `<style>
-    :host{all:initial;display:block}
+    :host{all:initial;display:block;position:relative;z-index:100}
     *{margin:0;padding:0;box-sizing:border-box;font-family:Inter,Arial,sans-serif}
-    header{display:flex;align-items:center;justify-content:space-between;flex-wrap:nowrap;white-space:nowrap;gap:16px;height:88px;padding:0 32px;color:#fff;background:linear-gradient(100deg,#123a48,#111a2e 30%,#161a30 70%,#5c1a2a)}
-    div{display:flex;align-items:center;gap:12px}
+    header{display:flex;align-items:center;justify-content:space-between;white-space:nowrap;gap:16px;height:88px;padding:0 clamp(16px,4vw,48px);color:#fff;background:var(--head);box-shadow:0 6px 20px hsl(224 60% 10%/.25)}
+    .side{display:flex;align-items:center;gap:12px}
     img{height:50px;width:auto}
-    h1{font-size:22px}
-    nav{display:flex;min-width:0;overflow-x:auto;gap:4px;padding:6px;border-radius:12px;background:#ffffff12}
-    a{color:#c5cbdc;text-decoration:none;font-size:15px;font-weight:500;padding:9px 14px;border-radius:8px;transition:background .25s,color .25s}
-    a:hover{background:#ffffff18;color:#fff}
-    a.on{background:#7c1626;color:#fff}
-    b{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:14px;background:#3f0d12}
-    button{border:0;border-radius:8px;padding:9px 16px;font-size:15px;color:#fff;background:#7c1626;cursor:pointer}
-    :focus-visible{outline:2px solid #fff;outline-offset:2px}
-    @media (max-width:1250px){header{padding:0 16px;gap:10px}h1{font-size:16px}a{font-size:13px;padding:8px 9px}img{height:40px}}
-    @media (max-width:850px){h1{display:none}}
+    h1{font-size:20px}
+    nav{position:relative;display:flex;gap:4px;padding:6px;border-radius:12px;background:#ffffff12}
+    nav a{position:relative;display:flex;align-items:center;min-height:44px;color:#d3d8e6;text-decoration:none;font-size:15px;font-weight:500;padding:0 14px;border-radius:8px;transition:color .25s}
+    nav a:hover,nav a.on{color:#fff}
+    nav span{position:relative}
+    .glide{position:absolute;border-radius:8px;background:hsl(351 70% 33%);box-shadow:0 4px 12px hsl(351 70% 12%/.6);transition:left .42s var(--ease),right .42s var(--ease)}
+    .glide.fwd{transition-duration:.6s,.24s}.glide.back{transition-duration:.24s,.6s}
+    button{cursor:pointer;border:0;white-space:nowrap}
+    svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .theme{position:relative;width:64px;height:44px;background:none;border-radius:22px}
+    .theme::before{content:'';position:absolute;inset:6px 2px;border-radius:16px;background:#ffffff26}
+    .knob{position:absolute;top:9px;left:5px;width:26px;height:26px;border-radius:13px;background:#fff;color:hsl(224 50% 13%);display:grid;place-items:center;box-shadow:0 2px 6px hsl(224 60% 6%/.4)}
+    [aria-checked=true] .knob{left:33px}
+    .knob svg{grid-area:1/1;width:16px;height:16px;transition:opacity .25s,filter .25s,transform .3s}
+    [aria-checked=false] .knob svg:last-child,[aria-checked=true] .knob svg:first-child{opacity:0;filter:blur(5px);transform:scale(.4)}
+    .round{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:700;color:#fff;background:hsl(351 66% 22%);box-shadow:inset 0 0 0 1px #ffffff40}
+    .round:hover{background:hsl(351 66% 30%)}
+    .wrap{position:relative}
+    #navBtn{display:none;border-radius:10px;background:#ffffff1f}
+    .menu{position:absolute;right:0;top:calc(100% + 10px);min-width:220px;padding:6px;border-radius:12px;border:1px solid var(--line);background:var(--surface);box-shadow:0 16px 40px hsl(var(--shadow)/.3);visibility:hidden;opacity:0;transform:scale(.3);transition:transform .28s var(--ease),opacity .16s,visibility .28s}
+    .menu.open{visibility:visible;opacity:1;transform:none;transition:transform .28s var(--ease),opacity .16s}
+    .menu a,.menu button{display:flex;align-items:center;width:100%;min-height:44px;padding:0 12px;border-radius:8px;background:none;color:var(--ink);font-size:15px;font-weight:500;text-decoration:none}
+    .menu a:hover,.menu button:hover{background:var(--hover)}
+    .menu a.on{background:var(--maroon-soft);color:var(--maroon-text);font-weight:700}
+    .menu p{padding:8px 12px;font-size:13px;font-weight:500;color:var(--mute);max-width:260px;overflow:hidden;text-overflow:ellipsis}
+    :focus-visible{outline:3px solid #fff;outline-offset:2px}
+    .menu :focus-visible{outline-color:var(--focus);outline-offset:-3px}
+    @media (max-width:1280px){header{gap:10px}h1{font-size:16px}nav a{font-size:14px;padding:0 10px}img{height:42px}}
+    @media (max-width:1040px){nav{display:none}#navBtn{display:grid}h1{font-size:17px}header{height:72px}}
+    @media (max-width:480px){h1{font-size:15px;white-space:normal;line-height:1.2}.side{gap:8px}}
+    @media (prefers-reduced-motion:reduce){*{transition:none!important}}
     @media print{header{display:none}}
   </style>
   <header>
-    <div><img src="Asset/JPG/gfislogo.png" alt="logo"><h1>Faculty Evaluation Portal</h1></div>
-    <nav>${links}</nav>
-    <div><b>SE</b><a href="password.html" title="Change Password">⚙️</a><button>Logout</button></div>
+    <div class="side"><img src="Asset/JPG/gfislogo.png" alt=""><h1>Faculty Evaluation Portal</h1></div>
+    <nav aria-label="Main">${links}</nav>
+    <div class="side">
+      <button class="theme" role="switch" aria-label="Dark mode" aria-checked="${ui.isDark()}"><span class="knob">${icons.sun}${icons.moon}</span></button>
+      <div class="wrap"><button class="round" id="navBtn" aria-label="Pages">${icons.menu}</button><div class="menu" id="navMenu">${links}</div></div>
+      <div class="wrap"><button class="round" id="meBtn" aria-label="Account">${(ui.esc(email.slice(0, 2)) || 'SE').toUpperCase()}</button>
+        <div class="menu" id="meMenu"><p>${ui.esc(email)}</p><a href="password.html">Change password</a><button id="logout">Log out</button></div></div>
+    </div>
   </header>`;
-  root.querySelector('button').onclick = () => { localStorage.clear(); location.href = 'index.html'; };
+  const $ = s => root.querySelector(s);
+  ui.menu($('#navBtn'), $('#navMenu'));
+  ui.menu($('#meBtn'), $('#meMenu'));
+  $('#logout').onclick = ui.logout;
+
+  const theme = $('.theme');
+  theme.onclick = () => ui.toggleTheme(theme);
+  addEventListener('themechange', () => {
+    const on = ui.isDark();
+    theme.setAttribute('aria-checked', on);
+    if (ui.calm.matches) return;
+    // Stretches on the way, then lands round
+    const a = on ? 5 : 33, b = on ? 33 : 5, mid = 5;
+    $('.knob').animate([{ left: a + 'px', width: '26px' }, { left: (on ? mid + 4 : mid) + 'px', width: '46px', offset: .45 },
+      { left: b + (on ? 2 : -1) + 'px', width: '23px', offset: .8 }, { left: b + 'px', width: '26px' }], { duration: 420, easing: 'ease-out' });
+  });
+
+  // The pill starts where it sat on the previous page and glides to this one
+  const nav = $('nav');
+  let from;
+  try { from = JSON.parse(sessionStorage.getItem('nav')); } catch (e) { /* no saved spot */ }
+  const place = start => {
+    if (!nav.offsetWidth || !nav.querySelector('.on')) return;
+    ui.glide(nav, start);
+    sessionStorage.setItem('nav', JSON.stringify(nav._glide));
+  };
+  place(from);
+  document.fonts?.ready.then(() => place());
+  addEventListener('resize', () => place());
 })();
