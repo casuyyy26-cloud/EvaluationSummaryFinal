@@ -61,7 +61,7 @@
       <button class="theme" role="switch" aria-label="Dark mode" aria-checked="${ui.isDark()}"><span class="knob">${icons.sun}${icons.moon}</span></button>
       ${guest ? '<a class="login" href="index.html">Log in</a>' : `<div class="wrap"><button class="round" id="navBtn" aria-label="Pages">${icons.menu}</button><div class="menu" id="navMenu">${links}</div></div>
       <div class="wrap"><button class="round" id="meBtn" aria-label="Account">${(ui.esc(email.slice(0, 2)) || 'SE').toUpperCase()}</button>
-        <div class="menu" id="meMenu"><p>${ui.esc(email)}</p><a href="about.html">About the school</a><a href="password.html">Change password</a><button id="logout">Log out</button></div></div>`}
+        <div class="menu" id="meMenu"><p>${ui.esc(email)}</p><a href="about.html">About the school</a><a href="password.html">Change password</a><button id="guideBtn">Quick guide</button><button id="logout">Log out</button></div></div>`}
     </div>
   </header>`;
   const $ = s => root.querySelector(s);
@@ -69,6 +69,22 @@
     ui.menu($('#navBtn'), $('#navMenu'));
     ui.menu($('#meBtn'), $('#meMenu'));
     $('#logout').onclick = ui.logout;
+  }
+
+  // The guide's code loads only when it is needed
+  let guide;
+  const loadGuide = () => guide ??= new Promise((done, fail) => {
+    const s = document.createElement('script');
+    s.src = 'Asset/js/guide.js';
+    s.onload = () => done(window.guide);
+    s.onerror = () => { guide = null; fail(new Error('guide.js did not load')); };
+    document.head.append(s);
+  });
+  if (!guest) $('#guideBtn').onclick = () => loadGuide().then(g => g.open($('#meBtn'))).catch(() => ui.toast('The guide did not load. Refresh and try again.', 'error'));
+  // Set by the login page, so it opens once per login and not on every page
+  if (!guest && sessionStorage.getItem('justLoggedIn')) {
+    sessionStorage.removeItem('justLoggedIn');
+    Promise.all([loadGuide(), ui.wait(450)]).then(([g]) => { if (g.wanted()) g.open($('#meBtn'), true); }).catch(console.error);
   }
 
   const theme = $('.theme');

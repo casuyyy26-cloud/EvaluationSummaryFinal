@@ -62,6 +62,8 @@ $('form').onsubmit = async e => {
       const role = (result.user?.role || 'teacher').toLowerCase();
       localStorage.setItem('userRole', role);
       localStorage.setItem('userEmail', email);
+      localStorage.setItem('userId', result.user?.id ?? '');
+      sessionStorage.setItem('justLoggedIn', '1');
       window.location.href = role === 'admin' ? 'upload.html' : 'summary.html';
       return;
     }
