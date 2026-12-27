@@ -7,7 +7,9 @@
   const admin = (localStorage.getItem('userRole') || '').toLowerCase() === 'admin';
   const email = localStorage.getItem('userEmail') || '';
   const here = (location.pathname.split('/').pop() || '').toLowerCase();
-  const links = [['summary.html','Summary'],['Comments.html','Comments'],['upload.html','Upload',1],
+  // The About page is public. Visitors get a login button there instead of the portal's pages.
+  const guest = here === 'about.html' && !localStorage.getItem('userRole');
+  const links = guest ? '' : [['summary.html','Summary'],['Comments.html','Comments'],['upload.html','Upload',1],
     ['Analytics.html','Analytics',1],['users.html','Manage Users',1],['archive.html','Archive',1]]
     .filter(l => admin || !l[2])
     .map(([url, label]) => `<a href="${url}"${url.toLowerCase() === here ? ' class="on" aria-current="page"' : ''}><span>${label}</span></a>`).join('');
@@ -35,6 +37,7 @@
     [aria-checked=false] .knob svg:last-child,[aria-checked=true] .knob svg:first-child{opacity:0;filter:blur(5px);transform:scale(.4)}
     .round{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:700;color:var(--head-ink);background:var(--head-tint);box-shadow:inset 0 0 0 1px var(--head-track)}
     .round:hover{background:var(--head-track)}
+    .login{display:flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;font-size:15px;font-weight:600;color:var(--head-on);background:var(--head-pill);text-decoration:none}
     .wrap{position:relative}
     #navBtn{display:none;border-radius:10px}
     .menu{position:absolute;right:0;top:calc(100% + 10px);min-width:220px;padding:6px;border-radius:12px;border:1px solid var(--line);background:var(--surface);box-shadow:0 16px 40px hsl(var(--shadow)/.3);visibility:hidden;opacity:0;transform:scale(.3);transition:transform .28s var(--ease),opacity .16s,visibility .28s}
@@ -53,18 +56,20 @@
   </style>
   <header>
     <div class="side"><img src="Asset/JPG/gfislogo.png" alt=""><h1>Faculty Evaluation Portal</h1></div>
-    <nav aria-label="Main">${links}</nav>
+    ${guest ? '' : `<nav aria-label="Main">${links}</nav>`}
     <div class="side">
       <button class="theme" role="switch" aria-label="Dark mode" aria-checked="${ui.isDark()}"><span class="knob">${icons.sun}${icons.moon}</span></button>
-      <div class="wrap"><button class="round" id="navBtn" aria-label="Pages">${icons.menu}</button><div class="menu" id="navMenu">${links}</div></div>
+      ${guest ? '<a class="login" href="index.html">Log in</a>' : `<div class="wrap"><button class="round" id="navBtn" aria-label="Pages">${icons.menu}</button><div class="menu" id="navMenu">${links}</div></div>
       <div class="wrap"><button class="round" id="meBtn" aria-label="Account">${(ui.esc(email.slice(0, 2)) || 'SE').toUpperCase()}</button>
-        <div class="menu" id="meMenu"><p>${ui.esc(email)}</p><a href="password.html">Change password</a><button id="logout">Log out</button></div></div>
+        <div class="menu" id="meMenu"><p>${ui.esc(email)}</p><a href="about.html">About the school</a><a href="password.html">Change password</a><button id="logout">Log out</button></div></div>`}
     </div>
   </header>`;
   const $ = s => root.querySelector(s);
-  ui.menu($('#navBtn'), $('#navMenu'));
-  ui.menu($('#meBtn'), $('#meMenu'));
-  $('#logout').onclick = ui.logout;
+  if (!guest) {
+    ui.menu($('#navBtn'), $('#navMenu'));
+    ui.menu($('#meBtn'), $('#meMenu'));
+    $('#logout').onclick = ui.logout;
+  }
 
   const theme = $('.theme');
   theme.onclick = () => ui.toggleTheme(theme);
@@ -78,6 +83,7 @@
       { left: b + (on ? 2 : -1) + 'px', width: '23px', offset: .8 }, { left: b + 'px', width: '26px' }], { duration: 420, easing: 'ease-out' });
   });
 
+  if (guest) return;
   // The pill starts where it sat on the previous page and glides to this one
   const nav = $('nav');
   let from;
