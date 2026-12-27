@@ -1,233 +1,207 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Archive — Faculty Evaluation Portal</title>
-    <link rel="stylesheet" href="Asset/CSS/styles.css">
-    <script>
-        const role = localStorage.getItem('userRole');
-        if (!role || role.toLowerCase() !== 'admin') {
-            alert("Security Redirect: You do not have permission to view this page.");
-            window.location.href = 'summary.html';
-        }
-        function logoutUser() {
-            localStorage.clear();
-            window.location.href = 'index.html';
-        }
-    </script>
-    <style>
-        body { background-color: #f0f4f0; font-family: 'Arial', sans-serif; margin: 0; }
-        header { display: flex; justify-content: space-between; align-items: center; padding: 15px 40px; background-color: #fff; border-bottom: 1px solid #ddd; }
-        .brand { display: flex; align-items: center; gap: 15px; }
-        .gfislogosummary { height: 50px; }
-        nav a { margin: 0 15px; text-decoration: none; color: #333; font-weight: bold; }
-        nav a.active { color: #800000; border-bottom: 2px solid #800000; }
-        .logout-btn { background: #3f0d12; color: white; padding: 8px 20px; text-decoration: none; border-radius: 5px; cursor: pointer; border: none; font-size: 16px; }
-        .card-avatar { display: flex; align-items: center; justify-content: center; font-weight: bold; border-radius: 50%; }
-
-        .main-content { padding: 40px; max-width: 900px; margin: 0 auto; }
-
-        .page-header { margin-bottom: 30px; }
-        .page-header h1 { color: #800000; margin: 0 0 6px 0; font-size: 26px; }
-        .page-header p { color: #777; margin: 0; font-size: 14px; }
-
-        .section-card { background: white; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); margin-bottom: 30px; overflow: hidden; }
-        .section-card h2 { color: #800000; font-size: 16px; padding: 18px 25px; margin: 0; border-bottom: 2px solid #f5f5f5; display: flex; align-items: center; gap: 8px; }
-
-        table { width: 100%; border-collapse: collapse; }
-        th { background: #800000; color: white; padding: 12px 20px; text-align: left; font-size: 14px; }
-        td { padding: 14px 20px; border-bottom: 1px solid #f0f0f0; color: #333; font-size: 14px; vertical-align: middle; }
-        tr:last-child td { border-bottom: none; }
-        tr:hover td { background: #fafafa; }
-
-        .status-badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; }
-        .status-active { background: #e8f5e9; color: #2e7d32; }
-        .status-archived { background: #fff3e0; color: #e65100; }
-
-        .btn { padding: 7px 18px; border: none; border-radius: 5px; font-size: 13px; font-weight: bold; cursor: pointer; transition: opacity 0.2s; }
-        .btn:hover { opacity: 0.85; }
-        .btn-archive { background: #ff6f00; color: white; }
-        .btn-restore { background: #2e7d32; color: white; }
-
-        .empty-msg { text-align: center; color: #aaa; padding: 30px; font-style: italic; }
-
-        /* Toast notification */
-        .toast { position: fixed; bottom: 30px; right: 30px; background: #333; color: white; padding: 12px 22px; border-radius: 8px; font-size: 14px; opacity: 0; transform: translateY(10px); transition: all 0.3s ease; z-index: 9999; pointer-events: none; }
-        .toast.show { opacity: 1; transform: translateY(0); }
-        .toast.success { background: #2e7d32; }
-        .toast.error { background: #c62828; }
-
-        /* Confirm modal */
-        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 1000; align-items: center; justify-content: center; }
-        .modal-overlay.active { display: flex; }
-        .modal { background: white; border-radius: 12px; padding: 30px; max-width: 400px; width: 90%; box-shadow: 0 10px 40px rgba(0,0,0,0.2); }
-        .modal h3 { margin: 0 0 10px; color: #800000; }
-        .modal p { color: #555; margin: 0 0 24px; font-size: 14px; line-height: 1.6; }
-        .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
-        .btn-cancel { background: #eee; color: #555; }
-        .btn-confirm-archive { background: #ff6f00; color: white; }
-        .btn-confirm-restore { background: #2e7d32; color: white; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Archive: Faculty Evaluation Portal</title>
+<meta name="description" content="Hide old school years from the portal and restore them when needed.">
+<meta name="theme-color" content="#222b26">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GFIS Faculty Evaluation Portal">
+<meta property="og:title" content="Archive: Faculty Evaluation Portal">
+<meta property="og:description" content="Hide old school years from the portal and restore them when needed.">
+<meta property="og:image" content="Asset/JPG/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Green Fields Integrated School Faculty Evaluation Portal">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="Asset/JPG/gfislogo.png">
 <link rel="stylesheet" href="Asset/CSS/theme.css">
+<script src="Asset/js/ui.js"></script>
+<script>
+const role = localStorage.getItem('userRole');
+if (!role || role.toLowerCase() !== 'admin') {
+  alert("Security Redirect: You do not have permission to view this page.");
+  window.location.href = 'summary.html';
+}
+</script>
+<style>
+main{max-width:980px}
+.lists{display:grid;gap:24px}
+.years{list-style:none;min-height:76px;border-radius:10px;transition:background .25s,outline-color .25s;outline:2px dashed transparent;outline-offset:6px}
+.years.target{background:var(--brand-soft);outline-color:var(--brand-text)}
+.year{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 10px;margin-bottom:8px;border:1px solid var(--line);border-radius:10px;background:var(--surface);cursor:grab;user-select:none}
+.year b{font-size:17px;white-space:nowrap}.year .btn{margin-left:auto}
+.grip{display:grid;place-items:center;width:44px;height:44px;margin:-6px -8px -6px -6px;color:var(--mute);touch-action:none}
+.grip svg{stroke-width:3}
+.year.gap{border-style:dashed;background:none;opacity:.55}.year.gap>*{visibility:hidden}
+.year.lift{position:fixed;z-index:500;margin:0;cursor:grabbing;box-shadow:0 2px 6px hsl(var(--shadow)/.1);transition:box-shadow .3s}
+.year.lift.up{box-shadow:0 26px 50px hsl(var(--shadow)/.34)}
+.empty{padding:20px;text-align:center;color:var(--mute);font-weight:500}
+@media(max-width:480px){.year .tag{display:none}}
+</style>
 </head>
 <body>
+<header></header>
+<main>
+  <div class="page-head"><div><h1 data-decode>Archive manager</h1>
+    <p class="small">Archiving hides a school year from Summary, Analytics and Comments. Nothing is deleted, and you can restore it at any time. Drag a year between the lists, or use its button.</p></div></div>
+  <div class="pills" id="pills"><span class="pill">Active years: <b>0</b></span><span class="pill">Archived years: <b>0</b></span></div>
+  <div class="lists">
+    <section class="panel wipe"><h2>Active school years</h2><ul class="years" id="active"></ul></section>
+    <section class="panel wipe" style="--n:1"><h2>Archived school years</h2><ul class="years" id="archived"></ul></section>
+  </div>
+</main>
 
-    <div class="toast" id="toast"></div>
+<div class="modal-overlay" id="ask" role="dialog" aria-modal="true" aria-labelledby="askTitle">
+  <div class="modal panel">
+    <h3 id="askTitle"></h3><p id="askBody"></p>
+    <div class="modal-actions"><button class="btn" id="askNo">Cancel</button><button class="btn" id="askYes"></button></div>
+  </div>
+</div>
 
-    <!-- Confirm Modal -->
-    <div class="modal-overlay" id="modalOverlay">
-        <div class="modal">
-            <h3 id="modalTitle">Confirm Action</h3>
-            <p id="modalBody"></p>
-            <div class="modal-actions">
-                <button class="btn btn-cancel" onclick="closeModal()">Cancel</button>
-                <button class="btn" id="modalConfirmBtn" onclick="confirmAction()">Confirm</button>
-            </div>
-        </div>
-    </div>
+<script src="Asset/js/header.js"></script>
+<script>
+const API = 'http://localhost:3000/api';
+const $ = id => document.getElementById(id);
+const { esc } = ui;
+const lists = { active: $('active'), archived: $('archived') };
+let years = [], pending = null;
 
-    <header></header>
+async function loadYears() {
+  try {
+    const res = await fetch(`${API}/school-years/all`);
+    if (!res.ok) throw new Error(res.status);
+    years = await res.json();
+    draw();
+  } catch (err) {
+    console.error('Error loading years:', err);
+    Object.values(lists).forEach(l => l.innerHTML = '');
+    ui.toast('Could not load school years. Check that the server is running.', 'error');
+  }
+}
 
-    <div class="main-content">
+function draw() {
+  Object.entries(lists).forEach(([kind, ul], i) => {
+    const mine = years.filter(y => !!y.is_archived === (kind === 'archived')), on = kind === 'active';
+    ui.handoff(ul, () => {
+      ul.innerHTML = mine.map(y => `<li class="year" data-year="${esc(y.Year_String)}"><span class="grip" aria-hidden="true">${ui.icons.grip}</span><b>${esc(y.Year_String)}</b>
+        <span class="tag ${on ? 'good' : 'warn'}">${on ? 'Active' : 'Archived'}</span><button class="btn">${on ? 'Archive' : 'Restore'}</button></li>`).join('')
+        || `<li class="empty">${on ? 'No active school years.' : 'No archived school years.'} Drag one here.</li>`;
+    });
+    ui.odo($('pills').querySelectorAll('.pill>b')[i], mine.length);
+  });
+}
 
-        <div class="page-header">
-            <h1>📦 Archive Manager</h1>
-            <p>Archive a school year to hide its records from Summary, Analytics, and Comments. Data is never deleted and can be restored at any time.</p>
-        </div>
+// ---------- Move a year: from the button (asks first) or a drag (offers Undo) ----------
+async function move(year, archive, undo) {
+  const item = years.find(y => y.Year_String === year);
+  try {
+    const res = await fetch(`${API}/school-years/${archive ? 'archive' : 'restore'}/${encodeURIComponent(year)}`, { method: 'POST' });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    item.is_archived = archive ? 1 : 0;
+    ui.toast(data.message.replace(' successfully', ''), 'success', undo && { label: 'Undo', run: () => move(year, !archive) });
+  } catch (err) {
+    console.error(err);
+    ui.toast(`${year} was not moved. Check that the server is running.`, 'error');
+  }
+  flip(draw);
+}
 
-        <!-- Active School Years -->
-        <div class="section-card">
-            <h2>📅 Active School Years</h2>
-            <table>
-                <thead>
-                    <tr>
-                        <th>School Year</th>
-                        <th>Status</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-                <tbody id="activeTableBody">
-                    <tr><td colspan="3" class="empty-msg">Loading...</td></tr>
-                </tbody>
-            </table>
-        </div>
+// Remembers where every row is, makes a change, then slides each row to its new spot
+function flip(change) {
+  const rows = () => [...document.querySelectorAll('.year:not(.lift)')];
+  const was = new Map(rows().map(r => [r.dataset.year, r.getBoundingClientRect().top]));
+  change();
+  if (ui.calm.matches) return;
+  rows().forEach(r => {
+    const by = (was.get(r.dataset.year) ?? r.getBoundingClientRect().top) - r.getBoundingClientRect().top;
+    if (by && !r.classList.contains('gap')) r.animate({ transform: [`translateY(${by}px)`, 'none'] }, { duration: 320, easing: ui.EASE });
+  });
+}
 
-        <!-- Archived School Years -->
-        <div class="section-card">
-            <h2>🗄️ Archived School Years</h2>
-            <table>
-                <thead>
-                    <tr>
-                        <th>School Year</th>
-                        <th>Status</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-                <tbody id="archivedTableBody">
-                    <tr><td colspan="3" class="empty-msg">Loading...</td></tr>
-                </tbody>
-            </table>
-        </div>
+document.querySelector('.lists').onclick = e => {
+  const row = e.target.closest('.btn')?.closest('.year');
+  if (!row) return;
+  const year = row.dataset.year, archive = row.parentNode === lists.active;
+  pending = () => move(year, archive);
+  $('askTitle').textContent = archive ? `Archive ${year}?` : `Restore ${year}?`;
+  $('askBody').textContent = archive ? 'Its records will be hidden from Summary, Analytics and Comments until you restore it.' : 'Its records will show again on every page.';
+  $('askYes').textContent = archive ? 'Yes, archive' : 'Yes, restore';
+  $('askYes').className = 'btn ' + (archive ? 'primary' : 'good');
+  ui.openModal($('ask'));
+};
+$('askNo').onclick = () => ui.closeModal($('ask'));
+$('askYes').onclick = () => { ui.closeModal($('ask')); pending?.(); pending = null; };
 
-    </div>
+// ---------- Drag. The card lifts and swings with its speed while the lists part around it ----------
+let drag = null;
+document.querySelector('.lists').addEventListener('pointerdown', e => {
+  const row = e.target.closest('.year');
+  // Touch drags start on the handle, so the page can still scroll
+  if (drag || !row || e.button || e.target.closest('.btn') || (e.pointerType !== 'mouse' && !e.target.closest('.grip'))) return;
+  e.preventDefault();
+  const r = row.getBoundingClientRect(), gap = row.cloneNode(true), home = row.parentNode;
+  gap.classList.add('gap');
+  drag = { row, gap, home, id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0, tilt: 0, last: e.clientX, left: r.left, top: r.top, over: home };
+  row.replaceWith(gap);
+  document.body.append(row);
+  row.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px`;
+  row.classList.add('lift');
+  row.setPointerCapture(e.pointerId);
+  row.offsetWidth;
+  row.classList.add('up');
+  drag.frame = requestAnimationFrame(swing);
+});
+function swing() {
+  if (!drag) return;
+  const d = drag, speed = d.x + d.dx - d.last;
+  d.last = d.x + d.dx;
+  const aim = Math.max(-9, Math.min(9, speed * .7));
+  d.tilt += (aim - d.tilt) * .16;
+  d.row.style.transform = `translate(${d.dx}px,${d.dy}px) scale(1.03) rotate(${ui.calm.matches ? 0 : d.tilt.toFixed(2)}deg)`;
+  d.frame = requestAnimationFrame(swing);
+}
+document.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const d = drag;
+  d.dx = e.clientX - d.x;
+  d.dy = e.clientY - d.y;
+  const over = Object.values(lists).find(l => {
+    const b = l.closest('.panel').getBoundingClientRect();
+    return e.clientY > b.top && e.clientY < b.bottom;
+  }) || d.over;
+  if (over === d.over) return;
+  d.over = over;
+  Object.values(lists).forEach(l => l.classList.toggle('target', l === over && l !== d.home));
+  flip(() => {
+    // Lists run newest first, so the gap opens where the year will land
+    const next = [...over.querySelectorAll('.year:not(.gap)')].find(r => r.dataset.year < d.row.dataset.year);
+    over.querySelector('.empty')?.remove();
+    over.insertBefore(d.gap, next || null);
+  });
+});
+async function release(e) {
+  if (!drag || e.pointerId !== drag.id) return;
+  const d = drag, to = e.type === 'pointercancel' ? d.home : d.over;
+  cancelAnimationFrame(d.frame);
+  drag = null;
+  Object.values(lists).forEach(l => l.classList.remove('target'));
+  if (to !== d.over) return d.row.remove(), draw();
+  const g = d.gap.getBoundingClientRect();
+  d.row.classList.remove('up');
+  if (!ui.calm.matches) await d.row.animate({ transform: [d.row.style.transform, `translate(${g.left - d.left}px,${g.top - d.top}px)`] }, { duration: 260, easing: ui.EASE, fill: 'forwards' }).finished;
+  d.row.remove();
+  d.gap.classList.remove('gap');
+  if (to === d.home) return draw();
+  move(d.row.dataset.year, to === lists.archived, true);
+}
+document.addEventListener('pointerup', release);
+document.addEventListener('pointercancel', release);
 
-    <script>
-        let pendingAction = null; // { type: 'archive' | 'restore', year: string }
-
-        async function loadYears() {
-            try {
-                const res = await fetch('http://localhost:3000/api/school-years/all');
-                const data = await res.json();
-
-                const active = data.filter(y => !y.is_archived);
-                const archived = data.filter(y => y.is_archived);
-
-                renderTable('activeTableBody', active, 'active');
-                renderTable('archivedTableBody', archived, 'archived');
-            } catch (err) {
-                console.error('Error loading years:', err);
-                showToast('Failed to load school years.', 'error');
-            }
-        }
-
-        function renderTable(tbodyId, years, type) {
-            const tbody = document.getElementById(tbodyId);
-            if (years.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="3" class="empty-msg">${type === 'active' ? 'No active school years.' : 'No archived school years.'}</td></tr>`;
-                return;
-            }
-            tbody.innerHTML = years.map(y => `
-                <tr>
-                    <td><strong>${y.Year_String}</strong></td>
-                    <td>
-                        <span class="status-badge ${type === 'active' ? 'status-active' : 'status-archived'}">
-                            ${type === 'active' ? '✅ Active' : '📦 Archived'}
-                        </span>
-                    </td>
-                    <td>
-                        ${type === 'active'
-                            ? `<button class="btn btn-archive" onclick="promptAction('archive', '${y.Year_String}')">Archive</button>`
-                            : `<button class="btn btn-restore" onclick="promptAction('restore', '${y.Year_String}')">Restore</button>`
-                        }
-                    </td>
-                </tr>
-            `).join('');
-        }
-
-        function promptAction(type, year) {
-            pendingAction = { type, year };
-            const isArchive = type === 'archive';
-            document.getElementById('modalTitle').innerText = isArchive ? '📦 Archive School Year' : '♻️ Restore School Year';
-            document.getElementById('modalBody').innerText = isArchive
-                ? `Are you sure you want to archive "${year}"? Its records will be hidden from Summary, Analytics, and Comments until restored.`
-                : `Are you sure you want to restore "${year}"? Its records will be visible again across all pages.`;
-            const confirmBtn = document.getElementById('modalConfirmBtn');
-            confirmBtn.className = `btn ${isArchive ? 'btn-confirm-archive' : 'btn-confirm-restore'}`;
-            confirmBtn.innerText = isArchive ? 'Yes, Archive' : 'Yes, Restore';
-            document.getElementById('modalOverlay').classList.add('active');
-        }
-
-        function closeModal() {
-            pendingAction = null;
-            document.getElementById('modalOverlay').classList.remove('active');
-        }
-
-        async function confirmAction() {
-            if (!pendingAction) return;
-            const { type, year } = pendingAction;
-            closeModal();
-            try {
-                const res = await fetch(`http://localhost:3000/api/school-years/${type}/${encodeURIComponent(year)}`, {
-                    method: 'POST'
-                });
-                const data = await res.json();
-                if (res.ok) {
-                    showToast(data.message, 'success');
-                    loadYears();
-                } else {
-                    showToast(data.error || 'Something went wrong.', 'error');
-                }
-            } catch (err) {
-                showToast('Server error. Please try again.', 'error');
-            }
-        }
-
-        function showToast(msg, type = '') {
-            const toast = document.getElementById('toast');
-            toast.innerText = msg;
-            toast.className = `toast show ${type}`;
-            setTimeout(() => { toast.className = 'toast'; }, 3500);
-        }
-
-        // Close modal on overlay click
-        document.getElementById('modalOverlay').addEventListener('click', function(e) {
-            if (e.target === this) closeModal();
-        });
-
-        loadYears();
-    </script>
-<script src="Asset/JS/header.js"></script>
-<script src="Asset/JS/archive-ui.js"></script>
+Object.values(lists).forEach(l => l.innerHTML = ui.skeleton(2, 56));
+loadYears();
+</script>
 </body>
 </html>

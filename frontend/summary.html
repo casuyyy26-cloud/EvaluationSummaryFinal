@@ -4,265 +4,392 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Evaluation Summary</title>
-<link rel="stylesheet" href="Asset/CSS/styles.css">
+<meta name="description" content="Faculty evaluation scores by student, peer, head and principal ratings.">
+<meta name="theme-color" content="#222b26">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GFIS Faculty Evaluation Portal">
+<meta property="og:title" content="Evaluation Summary">
+<meta property="og:description" content="Faculty evaluation scores by student, peer, head and principal ratings.">
+<meta property="og:image" content="Asset/JPG/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Green Fields Integrated School Faculty Evaluation Portal">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="Asset/JPG/gfislogo.png">
+<link rel="stylesheet" href="Asset/CSS/theme.css">
+<script src="Asset/js/ui.js"></script>
 <script>
 const role = localStorage.getItem('userRole');
 if (!role) window.location.href = 'index.html';
-function logoutUser() { localStorage.clear(); window.location.href = 'index.html'; }
-document.addEventListener("DOMContentLoaded", () => {
-  if ((role || '').toLowerCase() !== 'admin') document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'none');
-});
 </script>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-body{margin:0}header,.brand,.user{display:flex;align-items:center;gap:12px}header{justify-content:space-between}
-.gfislogosummary{height:50px}nav a{text-decoration:none}
-.logout-btn{background:#7c1626;color:#fff;border:0;border-radius:8px;padding:9px 18px;cursor:pointer}
-.filter-bar{display:flex;align-items:center;justify-content:flex-end}.filter-title{margin:0 auto 0 0}
-.card-grid{display:grid}.card-avatar{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold}
-.modal-overlay,.print-overlay{display:none;position:fixed;inset:0;background:#0009;justify-content:center;z-index:1000}
-.modal-overlay{align-items:center}
-.modal-content{background:#fff;width:min(400px,85vw);padding:30px;border-radius:15px;text-align:center;position:relative;max-height:80vh;overflow-y:auto}
-.modal-close{position:absolute;top:12px;right:18px;font-size:24px;cursor:pointer}
-.sentiment-bar-container{display:flex;align-items:center;margin-bottom:10px;font-size:14px}.s-label{width:100px;text-align:left}
-.s-bar-bg{flex:1;height:10px;background:#eee;border-radius:5px;margin:0 10px;overflow:hidden}.s-bar-bg div{height:100%;width:0;transition:width .6s ease}
-table{width:100%;border-collapse:collapse}.grade-table th{background:#7c1626;color:#fff;padding:8px}.grade-table td{padding:10px;border-bottom:1px solid #ddd}
-.print-overlay{align-items:flex-start;overflow-y:auto;padding:40px 0}
-.paper-document{background:#fff;width:210mm;min-height:297mm;padding:20mm;position:relative}
-.doc-header{display:flex;align-items:center;gap:20px;border-bottom:2px solid #333;padding-bottom:20px;font-size:24px;font-weight:bold}.doc-header img{height:80px}
-.summary-table th,.summary-table td{border:1px solid #333;padding:10px;text-align:center}
-.modal-actions{position:absolute;top:10px;right:10px}
-@media print{body *{visibility:hidden}.print-overlay,.print-overlay *{visibility:visible}.print-overlay{position:absolute;background:#fff;padding:0}.modal-actions{display:none}.paper-document{width:100%}}
-:root{--ink:#111a33;--mute:#5b6784;--line:#dfe3ee;--maroon:#7c1626;--ease:cubic-bezier(.22,1,.36,1)}
-body{background:#f7f8fb;font-family:Inter,Arial,sans-serif;color:var(--ink)}
-button,select,input{font-family:inherit}
-header{background:linear-gradient(100deg,#123a48,#111a2e 30%,#161a30 70%,#5c1a2a);border:0;padding:18px 5%;flex-wrap:wrap;gap:12px;color:#fff}
-header h1{font-size:22px;margin:0}
-header nav{display:flex;flex-wrap:wrap;gap:4px;background:#ffffff12;padding:6px;border-radius:12px}
-header nav a{color:#c5cbdc;margin:0;padding:9px 14px;border-radius:8px;font-weight:500;transition:background .25s,color .25s}
-header nav a:hover{background:#ffffff18;color:#fff}
-header nav a.active{background:var(--maroon);color:#fff;border:0}
-.filter-bar{background:none;border:0;padding:32px 5% 0;flex-wrap:wrap;gap:10px}
-.filter-title{color:var(--ink)}
-.filter-select,.tool{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:14px;cursor:pointer;color:var(--ink);transition:border-color .2s,transform .2s var(--ease)}
-.tool:hover{border-color:var(--maroon);transform:translateY(-1px)}
-.tool.primary{background:var(--maroon);color:#fff}
-.print-fab{display:none}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px;padding:24px 5% 0}
-.stat,.summary-card{background:#fff;border:1px solid var(--line);border-radius:14px}
-.stat{padding:22px}.stat span{color:var(--mute);font-size:14px}.stat b{display:block;font-size:26px;margin-top:8px}
-.card-grid{padding:24px 5%;max-width:none;gap:24px;grid-template-columns:repeat(auto-fill,minmax(min(360px,100%),1fr))}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:20px;margin-bottom:24px}
+.stat>span:first-child{color:var(--mute);font-size:14px;font-weight:500}
+.stat>b{display:block;font-size:26px;margin-top:6px;line-height:1.25;overflow-wrap:anywhere}
+.stat .small{margin-top:8px}
+/* Overlapping faces: the whole stack fades as one, so no face shows through another */
+.faces{display:flex;margin-top:10px;opacity:.85;transition:opacity .25s}
+.faces:hover,.faces:focus-within{opacity:1}
+.faces button{width:36px;height:44px;padding:4px 0;border:0;background:none;margin-right:-7px;transition:margin .4s var(--ease),transform .4s var(--ease)}
+.faces .av{width:36px;height:36px;font-size:13px;border:2px solid var(--surface)}
+.faces:hover button,.faces:focus-within button{margin-right:5px}
+.faces button:hover{transform:translateY(-4px)}
+.card-grid{display:grid;gap:24px;align-items:start;grid-template-columns:repeat(auto-fill,minmax(min(360px,100%),1fr))}
 .card-grid.list{grid-template-columns:1fr}
-.summary-card{padding:0;gap:0;overflow:hidden;cursor:default;animation:rise .55s var(--ease) both;transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
-.summary-card:hover{transform:translateY(-4px);box-shadow:0 14px 30px #111a3314;border-color:#c6cce0}
-.top{display:flex;align-items:center;gap:14px;padding:24px 24px 12px}
-.top h3{margin:0;font-size:18px}.top small{color:var(--mute)}
-.top .card-avatar{width:50px;height:50px;font-size:18px;color:#fff;flex:none}
-.score{margin-left:auto;font-size:28px;font-weight:700}.score small{font-size:15px;font-weight:400}
-.link{background:none;border:0;padding:0;color:#4b3fd6;cursor:pointer;font-size:13px}
-.badge{background:#e7f8ef;color:#137a4b;border-radius:20px;padding:2px 8px;font-size:12px;margin-left:6px}
-.rows{padding:4px 24px 20px}.note{font-size:12px;color:var(--mute);text-align:right;margin:0 48px 6px 0}
-.row{display:grid;grid-template-columns:70px 1fr 48px;align-items:center;gap:10px;margin-top:12px;font-size:14px}
-.track{position:relative;height:16px;background:#e8ebf2;border-radius:9px}
-.track i{display:block;height:100%;border-radius:9px;transform-origin:left;animation:grow .9s .15s var(--ease) both}
-.track.mark::after{content:'';position:absolute;left:90%;top:-5px;bottom:-5px;border-left:1px dashed #8d97b5}
-.pending{font-size:11px;color:var(--mute);padding-left:10px;line-height:16px}
-.foot{display:flex;justify-content:space-between;padding:14px 24px;border-top:1px solid var(--line);background:#fafbfd}
-.foot .link{color:var(--ink);font-size:14px}
-#pager{display:flex;justify-content:center;gap:6px;padding-bottom:32px}
-#pager .on{background:var(--maroon);color:#fff}
-.modal-overlay[style*="flex"]{animation:fade .25s both}
-.modal-overlay[style*="flex"] .modal-content{animation:rise .4s var(--ease) both}
-:focus-visible{outline:2px solid #4b3fd6;outline-offset:2px}
-@keyframes rise{from{opacity:0;transform:translateY(14px)}}
-@keyframes grow{from{transform:scaleX(0)}}
-@keyframes fade{from{opacity:0}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-@media print{.stats,#pager{display:none}}
-
+.summary-card{padding:0;overflow:hidden;transition:transform .35s var(--ease),box-shadow .35s var(--ease),opacity .35s,filter .35s}
+.summary-card:hover{box-shadow:0 14px 30px hsl(var(--shadow)/.14)}
+/* One card open: the rest step back */
+.card-grid:has(.open) .summary-card:not(.open){opacity:.4}
+.summary-card.open{box-shadow:0 18px 44px hsl(var(--shadow)/.22)}
+.top{display:flex;align-items:center;gap:14px;padding:22px 22px 10px}
+.top>div:nth-child(2){min-width:0;flex:1}
+.top .av{width:50px;height:50px;font-size:18px}
+.score{font-size:28px;font-weight:700;white-space:nowrap}.score small{font-size:15px}
+.link{background:none;border:0;border-radius:6px;padding:10px 6px;margin:-8px 0 -8px 2px;color:var(--link);font-size:14px;font-weight:600}
+.rows{padding:4px 22px 18px}.note{text-align:right;margin:0 0 6px}
+.row{display:grid;grid-template-columns:70px 1fr auto;align-items:center;gap:10px;margin-top:12px;font-size:14px;font-weight:500}
+.row b{min-width:64px;text-align:right;font-variant-numeric:tabular-nums}
+.track{position:relative;height:12px;background:var(--track);border-radius:9px}
+.track i{display:block;height:100%;background:var(--bar);border-radius:9px;transform-origin:left;animation:grow calc(.9s*var(--pace)) .15s var(--ease) backwards}
+.track i.low{background:var(--bar-low)}
+.track.mark::after{content:'';position:absolute;left:90%;top:-4px;bottom:-4px;border-left:1.5px dashed var(--mute)}
+.pending{font-size:12px;font-weight:600;color:var(--mute);padding-left:10px;line-height:12px}
+.foot{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);background:var(--surface-2)}
+.foot button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:50px;border:0;background:none;font-size:14px;font-weight:600;transition:background .2s}
+.foot button+button{border-left:1px solid var(--line)}
+.foot button:hover,.foot [aria-expanded=true]{background:var(--hover);color:var(--brand-text)}
+.foot button:focus-visible{outline-offset:-3px}
+.foot svg{transition:transform .35s var(--ease)}.foot [aria-expanded=true] svg{transform:rotate(180deg)}
+/* The card itself grows to show details */
+.more-box{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .42s var(--ease),visibility .42s}
+.open .more-box{grid-template-rows:1fr;visibility:visible}
+.more-box>div{overflow:hidden;min-height:0}
+.more-in{padding:18px 22px;border-top:1px solid var(--line)}
+.more-in h4{margin-bottom:10px;font-size:15px}
+.depts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.depts label{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;cursor:pointer;font-size:14px;white-space:nowrap}
+.depts label:has(:checked){border-color:var(--brand-text);background:var(--brand-soft);color:var(--brand-text)}
+.depts input{accent-color:var(--brand);width:18px;height:18px}
+.bar{display:grid;grid-template-columns:104px 1fr 30px;gap:10px;align-items:center;font-size:14px;font-weight:500;margin-bottom:8px}
+.bar b{text-align:right}
+/* Spotlight: side cards shrink and blur, the middle one stays sharp */
+.card-grid.spot{grid-template-columns:100%;overflow:clip;padding:10px 0 30px;touch-action:pan-y;cursor:grab;user-select:none}
+.spot .summary-card{grid-area:1/1;justify-self:center;width:min(460px,86%);transition:transform .5s var(--ease),filter .4s,opacity .4s}
+.spot.drag{cursor:grabbing}.spot.drag .summary-card{transition:none}
+.spot-nav{display:flex;justify-content:center;gap:12px;margin:-10px 0 20px}
+#pager{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:28px}
+#pager .on{background:var(--brand);color:var(--on-brand)}
+.print-overlay{display:none;position:fixed;inset:0;z-index:1000;background:hsl(var(--shadow)/.6);justify-content:center;align-items:flex-start;overflow-y:auto;padding:40px 12px;animation:fade .2s}
+/* Paper is always white, also in dark mode */
+.paper-document{color-scheme:light;background:#fff;color:#111a33;width:min(210mm,100%);min-height:297mm;padding:clamp(20px,6vw,20mm);position:relative}
+.paper-document .print-actions{display:flex;justify-content:flex-end;gap:10px;margin-bottom:20px}
+.paper-document .btn:not(.primary){background:#fff;color:#111a33;border-color:#c9cfdf}
+.doc-header{display:flex;align-items:center;gap:20px;border-bottom:2px solid #333;padding-bottom:20px;margin-bottom:20px;font-size:clamp(18px,4vw,24px);font-weight:bold}.doc-header img{height:80px}
+.paper-document p{margin:14px 0}
+.summary-table th,.summary-table td{border:1px solid #333;padding:10px;text-align:center;background:#fff}
+.sign{margin:80px 0 0 auto;width:200px;text-align:center;border-top:1px solid #333}
+@media(max-width:700px){.foot button{gap:2px;font-size:13px}.page-head select{flex:1 1 140px}.search.on{width:100%}}
+@media print{body{background:#fff}body *{visibility:hidden}.print-overlay,.print-overlay *{visibility:visible}.print-overlay{position:absolute;background:#fff;padding:0}main{display:none}.print-actions{display:none!important}.paper-document{width:100%}}
 </style>
 </head>
 <body>
 <header></header>
-
-<div class="filter-bar">
-  <h2 class="filter-title">Executive Summary</h2>
-  <select class="filter-select" id="filterSY" onchange="applyFilters()"><option value="all">All School Years</option></select>
-  <select class="filter-select" id="filterSort" onchange="applyFilters()">
-    <option value="az">Sort: A-Z</option><option value="za">Sort: Z-A</option>
-    <option value="highest">Highest Rating</option><option value="lowest">Lowest Rating</option>
-  </select>
-  <select class="filter-select" id="filterDept" onchange="applyFilters()">
-    <option value="all">All Departments</option><option>Senior High School</option><option>Junior High School</option><option>Elementary</option>
-  </select>
-  <select class="filter-select" id="filterName" onchange="applyFilters()"><option value="all">All Faculty</option></select>
-</div>
-<div class="card-grid" id="cardContainer"><p>Loading summary data...</p></div>
-
-<div id="gradeBreakdownModal" class="modal-overlay"><div class="modal-content">
-  <span class="modal-close" onclick="closeModal('gradeBreakdownModal')">&times;</span>
-  <h2 id="g-faculty-name"></h2><p>Student Ratings by Grade Level</p>
-  <table class="grade-table"><thead><tr><th>Grade Level</th><th>Average Rating</th></tr></thead><tbody id="gradeTableBody"></tbody></table>
-</div></div>
-
-<div id="sentimentModal" class="modal-overlay"><div class="modal-content">
-  <span class="modal-close" onclick="closeModal('sentimentModal')">&times;</span>
-  <h2 id="s-faculty-name"></h2><p>Comment Sentiment Analysis</p>
-  <div id="sentimentBars"></div>
-  <p>Total Comments Analyzed: <span id="s-total">0</span></p>
-</div></div>
+<main>
+  <div class="page-head">
+    <h2 data-decode>Executive Summary</h2>
+    <select id="filterSY" aria-label="School year"><option value="all">All school years</option></select>
+    <select id="filterDept" aria-label="Department"><option value="all">All departments</option><option>Senior High School</option><option>Junior High School</option><option>Elementary</option></select>
+    <select id="filterSort" aria-label="Sort by">
+      <option value="az">Name A to Z</option><option value="za">Name Z to A</option>
+      <option value="highest">Highest rating</option><option value="lowest">Lowest rating</option>
+    </select>
+    <div class="search" id="searchBox" data-label="Search faculty"></div>
+    <div class="menu-wrap">
+      <button class="btn primary" id="exportBtn">Export <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div class="menu" id="exportMenu"><button id="report">Printable report</button><button id="csv">CSV for Excel</button></div>
+    </div>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div class="page-head">
+    <p class="small" id="shown" role="status"></p>
+    <div class="seg" id="view" role="group" aria-label="View"><button data-v="grid"><span>Grid</span></button><button data-v="list"><span>List</span></button><button data-v="spot"><span>Spotlight</span></button></div>
+  </div>
+  <div class="card-grid" id="cardContainer"></div>
+  <div class="spot-nav" id="spotNav" hidden><button class="btn" data-step="-1">Previous</button><button class="btn" data-step="1">Next</button></div>
+  <div id="pager"></div>
+</main>
 
 <div id="printModal" class="print-overlay"><div class="paper-document">
-  <div class="modal-actions"><button onclick="window.print()">Print</button> <button onclick="closeModal('printModal')">Close</button></div>
+  <div class="print-actions"><button class="btn primary" onclick="window.print()">Print</button><button class="btn" id="printClose">Close</button></div>
   <div class="doc-header"><img src="Asset/JPG/gfislogo.png" alt="Logo">Green Fields Integrated School</div>
   <h3 style="text-align:center">Evaluation Summary</h3>
   <p>Dear Sir/Madam, below is the consolidated summary of the faculty evaluation results.</p>
   <table class="summary-table"><thead><tr><th>Category</th><th>Evaluation Rating</th></tr></thead><tbody id="printBody"></tbody></table>
-  <div style="margin:80px 0 0 auto;width:200px;text-align:center;border-top:1px solid #333"><p><b>EDMON B. SEMANA</b></p></div>
+  <div class="sign"><p><b>EDMON B. SEMANA</b></p></div>
 </div></div>
 
+<script src="Asset/js/header.js"></script>
 <script>
 const API = 'http://localhost:3000/api';
-let allData = [];
-const byId = id => document.getElementById(id);
-const closeModal = id => byId(id).style.display = 'none';
+const $ = id => document.getElementById(id);
+const { esc } = ui;
+const KEYS = [['Student','student_rating'],['Peer','peer_rating'],['Head','coordinator_rating'],['Principal','principal_rating']];
+const DEPTS = ['Senior High School','Junior High School','Elementary'];
+const SIZE = 6, isAdmin = (role || '').toLowerCase() === 'admin';
+const num = v => parseFloat(v) || 0;
+const initials = n => esc(String(n).split(' ').map(w => w[0]).join('').slice(0, 2));
+// Average only the ratings that exist, so pending data doesn't count as zero
+const score = f => { const v = KEYS.map(k => num(f[k[1]])).filter(Boolean);
+  return v.length === 4 && num(f.overall_rating) || (v.length ? v.reduce((a,b) => a+b) / v.length : 0); };
+let allData = [], list = [], page = 0, view = 'grid', spot = 0, first = true;
+
+const cards = $('cardContainer');
+const search = ui.search($('searchBox'), applyFilters);
+ui.menu($('exportBtn'), $('exportMenu'));
+$('stats').innerHTML = '<span class="sk" style="height:112px"></span>'.repeat(4);
+cards.innerHTML = '<span class="sk" style="height:320px"></span>'.repeat(3);
 
 async function loadSchoolYears() {
   try {
     const years = await (await fetch(`${API}/school-years`)).json();
-    years.forEach(y => byId('filterSY').add(new Option(`S.Y ${y.Year_String}`, y.Year_String)));
+    years.forEach(y => $('filterSY').add(new Option(`S.Y ${y.Year_String}`, y.Year_String)));
   } catch (e) { console.error('Failed to load years', e); }
 }
 async function fetchSummary() {
   try {
-    allData = await (await fetch(`${API}/summary`)).json();
-    const select = byId('filterName'), chosen = select.value;
-    select.length = 1;
-    [...new Set(allData.map(d => d.faculty_name))].sort().forEach(n => select.add(new Option(n, n)));
-    select.value = chosen; if (!select.value) select.value = 'all';
+    const res = await fetch(`${API}/summary`);
+    if (!res.ok) throw new Error(res.status);
+    allData = await res.json();
     applyFilters();
-  } catch (e) { console.error(e); byId('cardContainer').innerHTML = '<p>Error loading data. Check that the server is running.</p>'; }
+  } catch (e) {
+    console.error(e);
+    $('stats').innerHTML = '';
+    cards.innerHTML = '<p class="msg bad">Could not load the summary. Check that the server is running, then refresh.</p>';
+  }
 }
+
 function applyFilters() {
-  const sy = byId('filterSY').value, sort = byId('filterSort').value, dept = byId('filterDept').value, name = byId('filterName').value;
-  const filtered = allData.filter(i =>
-    (name === 'all' || i.faculty_name === name) &&
-    (dept === 'all' || (i.department || '').includes(dept)) &&
-    (sy === 'all' || i.school_year === sy));
-  filtered.sort((a, b) => a.faculty_name.localeCompare(b.faculty_name) * (sort === 'za' ? -1 : 1));
-  renderCards(filtered);
+  const sy = $('filterSY').value, sort = $('filterSort').value, dept = $('filterDept').value, q = search.value.trim().toLowerCase();
+  list = allData.filter(i => String(i.faculty_name).toLowerCase().includes(q) &&
+    (dept === 'all' || (i.department || '').includes(dept)) && (sy === 'all' || i.school_year === sy));
+  list.sort((a, b) => a.faculty_name.localeCompare(b.faculty_name) * (sort === 'za' ? -1 : 1));
+  if (sort === 'highest') list.sort((a, b) => score(b) - score(a));
+  if (sort === 'lowest') list.sort((a, b) => score(a) - score(b));
+  page = spot = 0;
+  drawStats();
+  ui.handoff(cards, draw);
+  first = false;
 }
-async function assignDepartment(facultyName) {
-  const department = prompt(`Assign a Department for ${facultyName}:\n(e.g., Senior High School, Junior High School, Elementary)`);
-  if (!department) return;
-  try {
-    const res = await fetch(`${API}/update-department`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ facultyName, department }) });
-    if (res.ok) fetchSummary(); else alert('Failed to update department.');
-  } catch (e) { alert('Network error.'); }
+
+function drawStats() {
+  const n = list.length, mean = n ? list.reduce((t, f) => t + score(f), 0) / n : 0;
+  const pending = list.filter(f => !KEYS.every(k => num(f[k[1]])));
+  const groups = KEYS.map(([l, k]) => { const v = list.map(f => num(f[k])).filter(Boolean); return [l, v.length ? v.reduce((a, b) => a + b) / v.length : 0]; }).sort((a, b) => b[1] - a[1]);
+  const best = [...list].sort((a, b) => score(b) - score(a))[0];
+  const box = $('stats');
+  if (!box.querySelector('.stat')) ui.handoff(box, () => {
+    box.innerHTML = ['Overall mean score', 'Complete evaluations', 'Highest group', 'Top performer']
+      .map((t, i) => `<div class="stat panel"><span>${t}</span><b></b><div data-extra="${i}"></div></div>`).join('');
+  });
+  const [a, b, c, d] = box.querySelectorAll('.stat>b');
+  ui.odo(a, `${mean.toFixed(2)} / 5`);
+  ui.odo(b, `${n - pending.length} of ${n}`);
+  ui.odo(c, groups[0][1].toFixed(2));
+  ui.odo(d, best ? score(best).toFixed(2) : '–');
+  const extra = i => box.querySelector(`[data-extra="${i}"]`);
+  extra(2).innerHTML = `<p class="small">${groups[0][1] ? `${groups[0][0]} ratings` : 'No ratings yet'}</p>`;
+  extra(3).innerHTML = `<p class="small">${best ? esc(best.faculty_name) : 'No faculty shown'}</p>`;
+  extra(1).innerHTML = pending.length
+    ? `<p class="small">${pending.length} still missing ratings:</p><div class="faces">${pending.slice(0, 6).map((f, i) =>
+        `<button data-find="${esc(f.faculty_name)}" title="${esc(f.faculty_name)}" aria-label="Show ${esc(f.faculty_name)}"><span class="av">${initials(f.faculty_name)}</span></button>`).join('')}</div>`
+    : `<p class="small">${n ? 'Every rating is in' : ''}</p>`;
 }
-async function openGradeModal(name) {
-  byId('gradeBreakdownModal').style.display = 'flex';
-  byId('g-faculty-name').innerText = name;
-  const body = byId('gradeTableBody'), msg = t => `<tr><td colspan="2">${t}</td></tr>`;
-  body.innerHTML = msg('Loading data...');
-  try {
-    const grades = await (await fetch(`${API}/student-breakdown/${encodeURIComponent(name)}`)).json();
-    body.innerHTML = grades.map(g => `<tr><td>${g.Grade_Level}</td><td>${parseFloat(g.Average_Rating).toFixed(2)} / 5.00</td></tr>`).join('') || msg('No grade breakdown data uploaded yet.');
-  } catch (e) { body.innerHTML = msg('Failed to load data.'); }
-}
-async function openSentimentModal(name) {
-  byId('sentimentModal').style.display = 'flex';
-  byId('s-faculty-name').innerText = name;
-  byId('sentimentBars').innerHTML = 'Loading...';
-  byId('s-total').innerText = 0;
-  try {
-    const s = await (await fetch(`${API}/sentiment/${encodeURIComponent(name)}`)).json();
-    const types = [['Very Positive','very_positive','#2F9688'],['Positive','positive','#4CAF50'],['Neutral','neutral','#FFEB3B'],['Negative','negative','#FF9800'],['Very Negative','very_negative','#F44336']];
-    byId('s-total').innerText = s.total;
-    byId('sentimentBars').innerHTML = types.map(([label, key, color]) => `<div class="sentiment-bar-container"><span class="s-label">${label}</span><div class="s-bar-bg"><div style="background:${color}" data-w="${s.total > 0 ? s[key] / s.total * 100 : 0}"></div></div><span>${s[key]}</span></div>`).join('');
-    setTimeout(() => document.querySelectorAll('[data-w]').forEach(b => b.style.width = b.dataset.w + '%'), 30);
-  } catch (e) { byId('sentimentBars').innerHTML = 'Failed to load data.'; }
-}
-function openPrintModal() {
-  if (!allData.length) return;
-  const n = v => parseFloat(v) || 0, avg = f => (allData.reduce((t, d) => t + f(d), 0) / allData.length).toFixed(2);
-  const keys = ['student_rating','peer_rating','coordinator_rating','principal_rating'];
-  const labels = ['Student Rating','Peer / Teacher','Head / Coordinator','Principal Rating'];
-  byId('printBody').innerHTML = keys.map((k, i) => `<tr><td>${labels[i]}</td><td>${avg(d => n(d[k]))}</td></tr>`).join('') +
-    `<tr><th>Overall Average</th><th>${avg(d => n(d.overall_rating) || keys.reduce((t, k) => t + n(d[k]), 0) / 4)}</th></tr>`;
-  byId('printModal').style.display = 'flex';
-}
-loadSchoolYears();
-fetchSummary();
-</script>
-<script>
-(() => {
-const $ = id => document.getElementById(id);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const KEYS = [['Student','student_rating','#4285f4'],['Peer','peer_rating','#1db584'],['Head','coordinator_rating','#5a5cf0'],['Principal','principal_rating','#a24cf5']];
-const num = v => parseFloat(v) || 0;
-// Average only the ratings that exist, so pending data doesn't count as zero
-const score = f => { const v = KEYS.map(k => num(f[k[1]])).filter(Boolean);
-  return v.length === 4 && num(f.overall_rating) || (v.length ? v.reduce((a,b) => a+b) / v.length : 0); };
-let list = [], page = 0; const SIZE = 6;
-const bar = $('cardContainer').previousElementSibling;
-$('cardContainer').insertAdjacentHTML('beforebegin', '<div class="stats" id="stats"></div>');
-$('cardContainer').insertAdjacentHTML('afterend', '<div id="pager"></div>');
-bar.insertAdjacentHTML('beforeend', '<input class="filter-select" id="search" placeholder="Search faculty" aria-label="Search faculty"><button class="tool" id="view">List view</button><button class="tool" id="csv">Export CSV</button><button class="tool primary" id="report">Export report</button>');
 
 function draw() {
-  const pages = Math.ceil(list.length / SIZE); page = Math.min(page, Math.max(pages-1, 0));
-  const admin = (localStorage.getItem('userRole') || '').toLowerCase() === 'admin';
-  const ranked = allData.map(score).sort((a,b) => b-a);
-  const cut = ranked.length >= 10 ? ranked[Math.ceil(ranked.length/10)-1] : Infinity;
-  $('cardContainer').innerHTML = list.slice(page*SIZE, page*SIZE+SIZE).map((f,i) => {
-    const dept = f.department && f.department !== 'Unassigned' ? f.department : '';
-    const s = score(f);
-    return `<div class="summary-card" data-i="${page*SIZE+i}" style="animation-delay:${i*60}ms">
-    <div class="top"><div class="card-avatar" style="background:${KEYS[i%4][2]}">${esc(String(f.faculty_name).split(' ').map(n => n[0]).join('').slice(0,2))}</div>
-    <div><h3>${esc(f.faculty_name)}</h3><small>${esc(dept)}</small>${admin ? ` <button class="link" data-act="dept">${dept ? 'Edit' : '+ Assign dept'}</button>` : ''}${s >= cut ? '<span class="badge">Top 10%</span>' : ''}<br><small>${esc(f.school_year || 'Legacy data')}</small></div>
+  const pages = Math.ceil(list.length / SIZE);
+  page = Math.min(page, Math.max(pages - 1, 0));
+  const ranked = allData.map(score).sort((a, b) => b - a);
+  const cut = ranked.length >= 10 ? ranked[Math.ceil(ranked.length / 10) - 1] : Infinity;
+  const q = search.value.trim();
+  cards.innerHTML = list.slice(page * SIZE, page * SIZE + SIZE).map((f, i) => {
+    const dept = f.department && f.department !== 'Unassigned' ? f.department : '', s = score(f);
+    return `<article class="summary-card panel ${first ? 'wipe' : ''}" data-i="${page * SIZE + i}" style="--n:${i}">
+    <div class="top"><div class="av">${initials(f.faculty_name)}</div>
+    <div><h3>${ui.highlight(f.faculty_name, q)}</h3><small>${esc(dept || 'No department yet')}</small>${isAdmin ? ` <button class="link" data-act="dept" aria-expanded="false">${dept ? 'Edit' : 'Assign'}</button>` : ''}${s >= cut ? ' <span class="tag good">Top 10%</span>' : ''}<br><small>${esc(f.school_year || 'Legacy data')}</small></div>
     <div class="score">${s.toFixed(1)}<small> / 5</small></div></div>
-    <div class="rows"><p class="note">Dashed line: 4.5 benchmark</p>${KEYS.map(([label,key,color]) => { const v = num(f[key]);
-      return `<div class="row"><span>${label}</span><div class="track mark">${v ? `<i style="width:${v*20}%;background:${v < 4 ? '#f5ac0b' : color}"></i>` : '<div class="pending">Pending data</div>'}</div><b>${v ? v.toFixed(1) : '–'}</b></div>`; }).join('')}</div>
-    <div class="foot"><button class="link" data-act="grade">Grade breakdown</button><button class="link" data-act="remarks">View remarks</button></div></div>`;
+    <div class="rows"><p class="note small">Dashed line: 4.5 benchmark</p>${KEYS.map(([label, key]) => { const v = num(f[key]);
+      return `<div class="row"><span>${label}</span><div class="track mark">${v ? `<i style="width:${v * 20}%"${v < 4 ? ' class="low"' : ''}></i>` : '<div class="pending">Not rated yet</div>'}</div><b>${v ? `${v < 4 ? 'Low ' : ''}${v.toFixed(1)}` : '–'}</b></div>`; }).join('')}</div>
+    <div class="foot"><button data-act="grade" aria-expanded="false">Grade breakdown ${ui.icons.down}</button><button data-act="remarks" aria-expanded="false">View remarks ${ui.icons.down}</button></div>
+    <div class="more-box"><div><div class="more-in"></div></div></div></article>`;
   }).join('') || '<p>No faculty match these filters.</p>';
-  $('pager').innerHTML = pages > 1 ? Array.from({length:pages}, (_,i) => `<button class="tool ${i === page ? 'on' : ''}" data-p="${i}">${i+1}</button>`).join('') : '';
+  $('shown').textContent = `${list.length} ${list.length === 1 ? 'evaluation' : 'evaluations'} shown`;
+  $('pager').innerHTML = pages > 1 ? Array.from({ length: pages }, (_, i) => `<button class="btn ${i === page ? 'on' : ''}" data-p="${i}" aria-label="Page ${i + 1}"${i === page ? ' aria-current="true"' : ''}>${i + 1}</button>`).join('') : '';
+  place(spot);
 }
 
-window.renderCards = data => {
-  const q = $('search').value.toLowerCase();
-  list = data.filter(f => String(f.faculty_name).toLowerCase().includes(q));
-  if ($('filterSort').value === 'highest') list.sort((a,b) => score(b)-score(a));
-  if ($('filterSort').value === 'lowest') list.sort((a,b) => score(a)-score(b));
-  const n = list.length, mean = n ? list.reduce((t,f) => t+score(f), 0)/n : 0;
-  const full = list.filter(f => KEYS.every(k => num(f[k[1]]))).length;
-  const groups = KEYS.map(([l,k]) => { const v = list.map(f => num(f[k])).filter(Boolean); return [l, v.length ? v.reduce((a,b) => a+b)/v.length : 0]; }).sort((a,b) => b[1]-a[1]);
-  const best = [...list].sort((a,b) => score(b)-score(a))[0];
-  $('stats').innerHTML = [['Overall mean score', mean.toFixed(2)+' / 5'], ['Complete evaluations', `${full} of ${n}`], ['Highest group', `${groups[0][0]}: ${groups[0][1].toFixed(2)}`], ['Top performer', best ? `${esc(best.faculty_name)}: ${score(best).toFixed(2)}` : '–']]
-    .map(([a,b]) => `<div class="stat"><span>${a}</span><b>${b}</b></div>`).join('');
-  page = 0; draw();
-};
+// ---------- Details open inside the card ----------
+function shut(card) {
+  if (!card) return;
+  card.classList.remove('open');
+  card.querySelectorAll('[aria-expanded]').forEach(b => b.setAttribute('aria-expanded', 'false'));
+}
+async function toggle(btn) {
+  const card = btn.closest('.summary-card'), was = btn.getAttribute('aria-expanded') === 'true';
+  shut(cards.querySelector('.open'));
+  if (was) return;
+  const f = list[card.dataset.i], box = card.querySelector('.more-in'), act = btn.dataset.act;
+  card.classList.add('open');
+  btn.setAttribute('aria-expanded', 'true');
+  if (act === 'dept') return deptForm(box, f);
+  const title = act === 'grade' ? 'Student ratings by grade level' : 'How the comments sound';
+  box.innerHTML = `<h4>${title}</h4><div>${ui.skeleton(act === 'grade' ? 2 : 5, 26)}</div>`;
+  const body = box.lastChild;
+  const show = html => { if (body.isConnected) ui.handoff(body, () => { body.innerHTML = html; }); };
+  try {
+    const res = await fetch(`${API}/${act === 'grade' ? 'student-breakdown' : 'sentiment'}/${encodeURIComponent(f.faculty_name)}`);
+    if (!res.ok) throw new Error(res.status);
+    const d = await res.json();
+    if (act === 'grade') return show(d.length
+      ? `<table>${d.map(g => `<tr><td>${esc(g.Grade_Level)}</td><td style="text-align:right"><b>${num(g.Average_Rating).toFixed(2)}</b> / 5.00</td></tr>`).join('')}</table>`
+      : '<p>No grade breakdown uploaded yet.</p>');
+    const types = [['Very positive','very_positive','--tone-1'],['Positive','positive','--tone-2'],['Neutral','neutral','--tone-3'],['Negative','negative','--tone-4'],['Very negative','very_negative','--tone-5']];
+    show(d.total ? types.map(([label, key, color]) => `<div class="bar"><span>${label}</span><div class="track"><i style="width:${d[key] / d.total * 100}%;background:var(${color})"></i></div><b>${d[key]}</b></div>`).join('') +
+      `<p class="small">${d.total} comments analyzed</p>` : '<p>No comments uploaded yet.</p>');
+  } catch (e) { console.error(e); show('<p class="msg bad">Could not load this. Check that the server is running.</p>'); }
+}
+function deptForm(box, f) {
+  const now = f.department || '';
+  box.innerHTML = `<h4>Department</h4><form><div class="depts">${DEPTS.map(d => `<label><input type="checkbox" value="${d}" ${now.includes(d) ? 'checked' : ''}>${d}</label>`).join('')}</div><button class="btn primary">Save department</button></form>`;
+  box.querySelector('form').onsubmit = async e => {
+    e.preventDefault();
+    const department = [...box.querySelectorAll(':checked')].map(c => c.value).join(' & ');
+    if (!department) return ui.toast('Choose at least one department.', 'error');
+    const btn = box.querySelector('.btn');
+    if (btn.getAttribute('aria-busy')) return;
+    const bar = ui.progress(btn);
+    bar.wait();
+    try {
+      const res = await fetch(`${API}/update-department`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ facultyName: f.faculty_name, department }) });
+      if (!res.ok) throw new Error(res.status);
+      allData.forEach(x => { if (x.faculty_name === f.faculty_name) x.department = department; });
+      await bar.done('Saved');
+      const at = [page, spot];
+      applyFilters();
+      [page, spot] = at;
+      draw();
+    } catch (err) { console.error(err); bar.reset(); ui.toast('The department was not saved. Check that the server is running.', 'error'); }
+  };
+}
 
-$('cardContainer').onclick = e => {
-  const act = e.target.dataset.act; if (!act) return;
-  const name = list[e.target.closest('[data-i]').dataset.i].faculty_name;
-  ({dept: assignDepartment, grade: openGradeModal, remarks: openSentimentModal})[act](name);
+// ---------- Spotlight carousel ----------
+function place(at) {
+  const all = [...cards.querySelectorAll('.summary-card')];
+  $('spotNav').hidden = view !== 'spot' || all.length < 2;
+  $('spotNav').children[0].disabled = spot <= 0;
+  $('spotNav').children[1].disabled = spot >= all.length - 1;
+  all.forEach((c, i) => {
+    if (view !== 'spot') { c.style.transform = c.style.filter = c.style.opacity = c.style.zIndex = c.style.visibility = ''; c.inert = false; return; }
+    const o = i - at, far = Math.min(Math.abs(o), 2);
+    c.style.transform = `translateX(${o * 78}%) scale(${1 - far * .16})`;
+    c.style.filter = far > .05 ? `blur(${(far * 3).toFixed(1)}px)` : 'none';
+    c.style.opacity = 1 - far * .3;
+    c.style.zIndex = 10 - Math.round(far * 2);
+    c.style.visibility = Math.abs(o) > 2.2 ? 'hidden' : '';
+    c.inert = i !== spot;
+  });
+}
+const count = () => cards.querySelectorAll('.summary-card').length;
+const go = i => { shut(cards.querySelector('.open')); spot = Math.max(0, Math.min(count() - 1, i)); place(spot); };
+let pull = null;
+cards.addEventListener('pointerdown', e => {
+  if (view === 'spot' && !e.button && !e.target.closest('button,label,input')) pull = { x: e.clientX, y: e.clientY, at: spot, id: e.pointerId, w: cards.querySelector('.summary-card')?.offsetWidth * .78 };
+});
+cards.addEventListener('pointermove', e => {
+  if (!pull) return;
+  const dx = e.clientX - pull.x;
+  if (!pull.on) {
+    if (Math.abs(dx) < 6) return;
+    pull.on = true;
+    cards.setPointerCapture(pull.id);
+    cards.classList.add('drag');
+  }
+  // Past either end the cards still follow, with growing resistance
+  const max = (count() - 1), raw = pull.at - dx / pull.w;
+  pull.to = raw < 0 ? ui.rubber(raw * pull.w) / pull.w : raw > max ? max + ui.rubber((raw - max) * pull.w) / pull.w : raw;
+  place(pull.to);
+});
+const drop = e => {
+  if (!pull) return;
+  const p = pull;
+  pull = null;
+  cards.classList.remove('drag');
+  if (p.on) return go(p.at + (Math.abs(p.to - p.at) > .18 ? Math.sign(p.to - p.at) * Math.max(1, Math.round(Math.abs(p.to - p.at))) : 0));
+  if (e.type !== 'pointerup') return;
+  const box = cards.querySelector(`[data-i="${page * SIZE + spot}"]`)?.getBoundingClientRect();
+  if (box && (e.clientX < box.left || e.clientX > box.right)) go(spot + (e.clientX < box.left ? -1 : 1));
 };
-$('pager').onclick = e => { if (e.target.dataset.p) { page = +e.target.dataset.p; draw(); } };
-$('search').oninput = () => applyFilters();
-$('view').onclick = () => { $('view').textContent = $('cardContainer').classList.toggle('list') ? 'Grid view' : 'List view'; };
-$('report').onclick = () => openPrintModal();
+cards.addEventListener('pointerup', drop);
+cards.addEventListener('pointercancel', drop);
+$('spotNav').onclick = e => { if (e.target.closest('[data-step]')) go(spot + +e.target.closest('[data-step]').dataset.step); };
+
+function setView(v) {
+  view = v;
+  try { localStorage.setItem('summaryView', v); } catch (e) { /* not saved */ }
+  cards.className = `card-grid ${v}`;
+  $('view').querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.v === v); b.setAttribute('aria-pressed', b.dataset.v === v); });
+  ui.glide($('view'));
+  place(spot);
+}
+
+// ---------- Events ----------
+cards.onclick = e => { const b = e.target.closest('[data-act]'); if (b) toggle(b); };
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    const open = cards.querySelector('.open');
+    if (open) { const b = open.querySelector('[aria-expanded=true]'); shut(open); b?.focus(); }
+    $('printModal').style.display = 'none';
+  }
+  if (view === 'spot' && !/INPUT|SELECT/.test(e.target.tagName) && ['ArrowLeft', 'ArrowRight'].includes(e.key)) go(spot + (e.key === 'ArrowLeft' ? -1 : 1));
+});
+$('pager').onclick = e => {
+  if (!e.target.dataset.p) return;
+  page = +e.target.dataset.p;
+  spot = 0;
+  draw();
+  $('pager').querySelector('.on').focus();
+};
+$('stats').onclick = e => {
+  const b = e.target.closest('[data-find]');
+  if (!b) return;
+  if (!$('searchBox').classList.contains('on')) $('searchBox').lastChild.click();
+  search.value = b.dataset.find;
+  applyFilters();
+};
+$('view').onclick = e => { const b = e.target.closest('button'); if (b) setView(b.dataset.v); };
+['filterSY', 'filterSort', 'filterDept'].forEach(id => $(id).onchange = applyFilters);
+$('printClose').onclick = () => { $('printModal').style.display = 'none'; $('exportBtn').focus(); };
+$('report').onclick = () => {
+  if (!allData.length) return ui.toast('There is no evaluation data to print yet.', 'error');
+  const avg = f => (allData.reduce((t, d) => t + f(d), 0) / allData.length).toFixed(2);
+  const labels = ['Student Rating', 'Peer / Teacher', 'Head / Coordinator', 'Principal Rating'];
+  $('printBody').innerHTML = KEYS.map((k, i) => `<tr><td>${labels[i]}</td><td>${avg(d => num(d[k[1]]))}</td></tr>`).join('') +
+    `<tr><th>Overall Average</th><th>${avg(d => num(d.overall_rating) || KEYS.reduce((t, k) => t + num(d[k[1]]), 0) / 4)}</th></tr>`;
+  $('printModal').style.display = 'flex';
+  $('printModal').querySelector('button').focus();
+};
 $('csv').onclick = () => {
   const cell = v => { v = String(v ?? ''); if (/^[=+\-@]/.test(v)) v = "'" + v; return `"${v.replace(/"/g,'""')}"`; };
   const rows = [['Faculty','Department','School year',...KEYS.map(k => k[0]),'Overall'], ...list.map(f => [f.faculty_name, f.department, f.school_year, ...KEYS.map(k => f[k[1]]), score(f).toFixed(2)])];
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\n')], {type:'text/csv'}));
   a.download = 'faculty-summary.csv'; a.click();
+  ui.toast(`Exported ${list.length} evaluations to faculty-summary.csv`);
 };
-if (allData.length) applyFilters();
-})();
 
+setView(['grid', 'list', 'spot'].includes(localStorage.getItem('summaryView')) ? localStorage.getItem('summaryView') : 'grid');
+document.fonts?.ready.then(() => ui.glide($('view')));
+loadSchoolYears();
+fetchSummary();
 </script>
-<script src="Asset/JS/header.js"></script>
 </body>
 </html>

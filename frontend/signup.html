@@ -1,172 +1,43 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <meta name="viewport" content="width=device-width,initial-scale=1.0">
-  <title>Sign up</title>
-  <link rel="stylesheet" href="Asset/CSS/button.css">
-  <link rel="stylesheet" href="Asset/CSS/logo.css">
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-
-    body {
-      background-image: url("Asset/JPG/GFISEVALUATIOBACKGROUND.jpg");
-      background-repeat: no-repeat;
-      background-position: center;
-      background-size: cover;
-      height: 100vh;
-      margin: 0;
-    }
-
-    .signup-wrapper {
-      height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .rectangle3 {
-      width: 550px;
-      background-color: #ffffff;
-      border-radius: 20px;
-      padding: 40px 30px;
-      box-sizing: border-box;
-    }
-
-    .SchoolNameSignup {
-      display: block;
-      font-weight: bold;
-      font-size: 30px;
-      text-align: center;
-      margin-bottom: 30px;
-    }
-
-    .input-group {
-      position: relative;
-      margin: 20px auto;
-      width: 350px;
-    }
-
-    .input-group input {
-      width: 100%;
-      height: 50px;
-      outline: none;
-      font-size: 1.2em;
-      padding: 0 55px 0 20px; /* extra right padding for SHOW/HIDE */
-      border-radius: 10px;
-      border: 2px solid #000000;
-      background: transparent;
-      transition: 0.2s ease;
-    }
-
-    .input-group label {
-      position: absolute;
-      left: 15px;
-      top: 12px;
-      font-size: 1em;
-      background: #fff;
-      padding: 0 5px;
-      color: #555;
-      transition: 0.2s ease;
-      pointer-events: none;
-    }
-
-    .input-group input:focus,
-    .input-group input:valid {
-      border: 3px solid #000000;
-    }
-
-    .input-group input:focus + label,
-    .input-group input:valid + label {
-      transform: translateY(-20px) scale(0.9);
-      color: #000000;
-    }
-
-    /* SHOW/HIDE toggle */
-    .toggle-password {
-      position: absolute;
-      right: 12px;
-      top: 50%;
-      transform: translateY(-50%);
-      background: none;
-      border: none;
-      cursor: pointer;
-      font-size: 12px;
-      font-weight: bold;
-      color: #222;
-      letter-spacing: 0.5px;
-      user-select: none;
-      padding: 0;
-    }
-    .toggle-password:hover { color: #000; }
-
-    .create-btn {
-      display: block;
-      width: 350px;
-      height: 50px;
-      margin: 30px auto 0;
-      background-color: #391211;
-      color: #ffffff;
-      border-radius: 20px;
-      text-align: center;
-      cursor: pointer;
-      border: none;
-      font-size: 1.2em;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign up: Faculty Evaluation Portal</title>
+<meta name="description" content="Request an account for the faculty evaluation portal.">
+<meta name="theme-color" content="#222b26">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GFIS Faculty Evaluation Portal">
+<meta property="og:title" content="Sign up: Faculty Evaluation Portal">
+<meta property="og:description" content="Request an account for the faculty evaluation portal.">
+<meta property="og:image" content="Asset/JPG/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Green Fields Integrated School Faculty Evaluation Portal">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="Asset/JPG/gfislogo.png">
+<link rel="stylesheet" href="Asset/CSS/theme.css">
+<script src="Asset/js/ui.js"></script>
+<style>
+html{scrollbar-gutter:auto}
+body{display:grid;place-items:center;padding:24px 16px;background:var(--login),url(Asset/JPG/GFISEVALUATIOBACKGROUND.jpg) center/cover fixed}
+.card{width:min(420px,100%);padding:36px clamp(20px,6vw,40px);text-align:center;border:0;box-shadow:0 24px 60px hsl(var(--shadow)/.45)}
+.card .field{text-align:left}
+.logo{width:88px;margin-bottom:12px}
+.card h1{font-size:24px;margin-bottom:22px}
+a.btn{text-decoration:none}
+</style>
 </head>
 <body>
-  <img class="gfislogosignup" src="Asset/JPG/gfislogo.png" alt="gfis">
-
-  <div class="signup-wrapper">
-    <div class="rectangle3">
-      <span class="SchoolNameSignup">Green Fields Integrated</span>
-
-      <div class="input-group">
-        <input type="text" name="name" required>
-        <label>Enter your name</label>
-      </div>
-
-      <div class="input-group">
-        <input type="email" name="email" required>
-        <label>Enter your email</label>
-      </div>
-
-      <div class="input-group">
-        <input type="text" name="schoolid" required>
-        <label>Enter your school ID</label>
-      </div>
-
-      <div class="input-group">
-        <input type="password" id="password" name="password" required>
-        <label>Password</label>
-        <button class="toggle-password" type="button" onclick="togglePass('password', this)">SHOW</button>
-      </div>
-
-      <div class="input-group">
-        <input type="password" id="confirmPassword" name="confirm-password" required>
-        <label>Confirm password</label>
-        <button class="toggle-password" type="button" onclick="togglePass('confirmPassword', this)">SHOW</button>
-      </div>
-
-      <a href="index.html">
-        <button class="create-btn">Create</button>
-      </a>
-    </div>
-  </div>
-
-  <script>
-    function togglePass(inputId, btn) {
-      const input = document.getElementById(inputId);
-      if (input.type === 'password') {
-        input.type = 'text';
-        btn.textContent = 'HIDE';
-      } else {
-        input.type = 'password';
-        btn.textContent = 'SHOW';
-      }
-    }
-  </script>
+<div class="card panel wipe">
+  <img src="Asset/JPG/gfislogo.png" alt="Green Fields Integrated School" class="logo">
+  <h1 data-decode>Green Fields Integrated</h1>
+  <div class="field"><label for="name">Your name</label><input type="text" id="name" name="name" autocomplete="name" required></div>
+  <div class="field"><label for="email">Your email</label><input type="email" id="email" name="email" autocomplete="email" required></div>
+  <div class="field"><label for="schoolid">Your school ID</label><input type="text" class="code" id="schoolid" name="schoolid" required></div>
+  <div class="field secret"><label for="password">Password</label><input type="password" id="password" name="password" autocomplete="new-password" required><button class="eye" data-for="password"></button></div>
+  <div class="field secret"><label for="confirmPassword">Confirm password</label><input type="password" id="confirmPassword" name="confirm-password" autocomplete="new-password" required><button class="eye" data-for="confirmPassword"></button></div>
+  <a href="index.html" class="btn primary wide">Create</a>
+</div>
 </body>
 </html>

@@ -4,57 +4,56 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Upload Evaluations</title>
+<meta name="description" content="Import faculty evaluation scores from Excel or CSV files.">
+<meta name="theme-color" content="#222b26">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GFIS Faculty Evaluation Portal">
+<meta property="og:title" content="Upload Evaluations">
+<meta property="og:description" content="Import faculty evaluation scores from Excel or CSV files.">
+<meta property="og:image" content="Asset/JPG/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Green Fields Integrated School Faculty Evaluation Portal">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="Asset/JPG/gfislogo.png">
+<link rel="stylesheet" href="Asset/CSS/theme.css">
+<script src="Asset/js/ui.js"></script>
 <script>
 const role = localStorage.getItem('userRole');
 if (!role || role.toLowerCase() !== 'admin') {
   alert("Security Redirect: You do not have permission to view this page.");
   window.location.href = 'summary.html';
 }
-function logoutUser() { localStorage.clear(); window.location.href = 'index.html'; }
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-:root{--ink:#111a33;--mute:#5b6784;--line:#dfe3ee;--maroon:#7c1626;--ease:cubic-bezier(.22,1,.36,1)}
-body{margin:0;background:#f7f8fb;color:var(--ink);font-family:Inter,Arial,sans-serif}
-button,select{font:inherit;color:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:default}
-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:18px 5%;background:linear-gradient(100deg,#123a48,#111a2e 30%,#161a30 70%,#5c1a2a);color:#fff}
-.brand,.user{display:flex;align-items:center;gap:12px}.brand img{height:50px}h1{font-size:22px;margin:0}
-nav{display:flex;flex-wrap:wrap;gap:4px;background:#ffffff12;padding:6px;border-radius:12px}
-nav a{color:#c5cbdc;text-decoration:none;padding:9px 14px;border-radius:8px;transition:background .25s}
-nav a:hover{background:#ffffff18}nav a.active{background:var(--maroon);color:#fff}
-.user button{background:var(--maroon);color:#fff;border:0;border-radius:8px;padding:9px 16px}.user a{text-decoration:none}
-main{padding:32px 5%}h2{margin:0}h3{margin:0 0 14px;font-size:18px}small{color:var(--mute)}
-.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px;margin-top:24px;min-width:0}
-.steps{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;list-style:none}
-.steps li{color:#98a1b8;font-weight:600;transition:color .3s}.steps li.on{color:var(--maroon)}.steps li.done{color:#12825e}.steps li.done::before{content:'✓ '}
-.layout{display:grid;grid-template-columns:2fr 1fr;gap:24px;align-items:start}
-.fields{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-select{display:block;width:100%;margin-top:6px;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff}
-#drop{display:block;width:100%;margin-top:20px;padding:48px 16px;border:2px dashed #8fb4ea;border-radius:12px;background:#eef4ff;transition:transform .25s var(--ease),background .25s}
-#drop:hover,#drop.over{background:#e0ecff;transform:scale(1.01)}
-.btn{padding:11px 18px;border:1px solid var(--line);border-radius:8px;background:#fff}
-.primary{background:var(--maroon);color:#fff;border-color:var(--maroon)}
+.steps{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;list-style:none;margin-bottom:24px}
+.steps li{color:var(--mute);font-weight:600;transition:color .3s}.steps li.on{color:var(--brand-text);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:8px}.steps li.done{color:var(--good)}.steps li.done::before{content:'✓ '}
+.layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px;align-items:start}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:12px}
+.fields select{margin-top:6px}
+#drop{display:block;width:100%;margin-top:20px;padding:48px 16px;white-space:normal;border:2px dashed color-mix(in srgb,var(--brand-text) 45%,transparent);border-radius:12px;background:var(--hover);transition:transform .25s var(--ease),background .25s,border-color .25s}
+#drop:hover{border-color:var(--brand-text)}
+#drop.over{background:var(--brand-soft);border-style:solid;border-color:var(--brand-text);transform:scale(1.015)}
+#preview{margin-top:24px;overflow:clip}
+#preview:not([hidden]){animation:wipe .45s var(--ease)}
+#sheets p{margin:8px 0;overflow-wrap:anywhere}
+#fileName{overflow-wrap:anywhere}
+.notice{padding:12px 14px;border-radius:8px;background:var(--warn-soft);color:var(--warn);font-weight:500}
 .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
-.scroll{overflow:auto}table{border-collapse:collapse;font-size:13px;width:100%}th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;white-space:nowrap}
-.log{border-bottom:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere}
-#message{font-weight:600}
-#preview:not([hidden]),.log{animation:rise .45s var(--ease) both}
-:focus-visible{outline:2px solid #4b3fd6;outline-offset:2px}
-@keyframes rise{from{opacity:0;transform:translateY(12px)}}
-@media(max-width:850px){.layout,.fields{grid-template-columns:1fr}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#import{min-width:150px}
+.log{border-bottom:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere}.log:last-child{border:0}
+@media(max-width:850px){.layout,.fields{grid-template-columns:minmax(0,1fr)}.actions .btn{flex:1}}
 </style>
 </head>
 <body>
 <header></header>
 <main>
-  <h2>Upload evaluation data</h2>
-  <small>Choose an Excel file, check the preview, then import it.</small>
-  <ol class="panel steps" id="steps"><li>1. Configure</li><li>2. Choose file</li><li>3. Preview and import</li></ol>
+  <div class="page-head"><div><h2 data-decode>Upload evaluation data</h2><small>Choose an Excel file, check the preview, then import it.</small></div></div>
+  <ol class="panel steps wipe" id="steps"><li>1. Configure</li><li>2. Choose file</li><li>3. Preview and import</li></ol>
   <div class="layout">
     <div>
-      <section class="panel">
+      <section class="panel wipe" style="--n:1">
         <div class="fields">
           <label>School year<select id="schoolYearSelect"><option value="">Loading...</option></select></label>
           <label>Evaluation type<select id="ratingType">
@@ -65,36 +64,37 @@ select{display:block;width:100%;margin-top:6px;padding:10px;border:1px solid var
         <p><small>The system detects the type from the sheet name or filename first.</small></p>
         <button type="button" id="drop"><b>Drop an Excel or CSV file here, or click to browse</b><br><small>.xlsx, .xls or .csv</small></button>
         <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" hidden>
-        <p id="message" role="status"></p>
+        <p id="message" class="msg" role="status"></p>
       </section>
       <section class="panel" id="preview" hidden>
-        <h3 id="fileName"></h3>
-        <div id="sheets" class="scroll"></div>
-        <div class="actions"><button class="btn" id="cancel">Cancel</button><button class="btn primary" id="import">Import file</button></div>
+        <h3 id="fileName" class="code"></h3>
+        <div id="sheets"></div>
+        <div class="actions"><button class="btn" id="cancel">Cancel</button><button class="btn primary" id="import" data-magnetic>Import file</button></div>
       </section>
     </div>
-    <aside class="panel">
-      <h3>Recent imports</h3><small>From your database</small>
+    <aside class="panel wipe" style="--n:2">
+      <h3>Recent imports</h3>
       <div id="log"></div>
     </aside>
   </div>
 </main>
+<script src="Asset/js/header.js"></script>
 <script>
 const API = 'http://localhost:3000/api';
 const $ = id => document.getElementById(id);
-const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const { esc } = ui;
 let file = null, busy = false;
 
 function step(n) {
-  [...$('steps').children].forEach((li, i) => li.className = i < n ? 'done' : i === n ? 'on' : '');
+  [...$('steps').children].forEach((li, i) => { li.className = i < n ? 'done' : i === n ? 'on' : ''; i === n ? li.setAttribute('aria-current', 'step') : li.removeAttribute('aria-current'); });
 }
-function say(text, color = '') { $('message').textContent = text; $('message').style.color = color; }
+function say(text, tone = '') { $('message').textContent = text; $('message').className = 'msg ' + tone; }
 
 async function loadSchoolYears() {
   try {
     const years = await (await fetch(`${API}/school-years`)).json();
     $('schoolYearSelect').innerHTML = years.map(y => `<option value="${esc(y.Year_String)}">S.Y ${esc(y.Year_String)}</option>`).join('');
-  } catch (e) { say('Could not load school years. Check that the server is running.', '#b00020'); }
+  } catch (e) { say('Could not load school years. Check that the server is running.', 'bad'); }
 }
 
 // Mirrors how server.js reads a file
@@ -108,7 +108,7 @@ async function check() {
   let summary = [];
   try { summary = await (await fetch(`${API}/summary`)).json(); } catch (e) { console.error(e); }
   const column = { Student: 'student_rating', Peer: 'peer_rating', Head: 'coordinator_rating', Principal: 'principal_rating' };
-  $('sheets').innerHTML = book.SheetNames.map(sheet => {
+  const html = book.SheetNames.map(sheet => {
     let rows = XLSX.utils.sheet_to_json(book.Sheets[sheet]);
     if (!rows.length) return `<p><b>${esc(sheet)}</b>: empty, will be skipped.</p>`;
     const first = Object.keys(rows[0])[0];
@@ -128,17 +128,18 @@ async function check() {
     return `<p><b>${esc(sheet)}</b>: will import as <b>${type}</b></p>
       <p>${rows.length} responses, ${scores} scores, ${comments} comments</p>
       <p><small>Faculty columns found: ${names.map(esc).join(', ') || 'none'}</small></p>
-      ${scores ? '' : '<p style="color:#b00020">No scores from 1 to 10 found. Check the file.</p>'}
-      ${repeat ? `<p style="color:#a35f00"><b>${type} data already exists for ${esc(sy)}.</b> Importing again averages the scores with the old ones and adds the comments again.</p>` : ''}`;
+      ${scores ? '' : '<p class="msg bad">No scores from 1 to 10 found. Check the file.</p>'}
+      ${repeat ? `<p class="notice"><b>Check before importing: ${type} data already exists for ${esc(sy)}.</b> Importing again averages the scores with the old ones and adds the comments again.</p>` : ''}`;
   }).join('');
+  ui.handoff($('sheets'), () => { $('sheets').innerHTML = html; });
 }
 
 async function choose(chosen) {
   if (!chosen || busy) return;
-  if (!/\.(xlsx?|csv)$/i.test(chosen.name)) return say('Choose an .xlsx, .xls or .csv file.', '#b00020');
+  if (!/\.(xlsx?|csv)$/i.test(chosen.name)) return say('Choose an .xlsx, .xls or .csv file.', 'bad');
   file = chosen;
   book = null;
-  $('sheets').textContent = 'Checking file...';
+  $('sheets').innerHTML = ui.skeleton(3, 24);
   say('');
   $('preview').hidden = false;
   $('fileName').textContent = `${file.name} (${Math.ceil(file.size / 1024)} KB)`;
@@ -163,8 +164,9 @@ async function drawLog() {
   try {
     const res = await fetch(`${API}/import-history`);
     if (!res.ok) throw new Error(res.status);
-    $('log').innerHTML = (await res.json()).map(x => `<div class="log"><b>${esc(x.type)}, S.Y ${esc(x.school_year)}</b><br><small>${esc(x.faculty)} faculty, ${esc(x.logged)}</small></div>`).join('') || '<p>No imports yet.</p>';
-  } catch (e) { $('log').innerHTML = '<p>History unavailable. Restart the server with the new server.js.</p>'; }
+    const html = (await res.json()).map(x => `<div class="log"><b>${esc(x.type)}, S.Y ${esc(x.school_year)}</b><br><small>${esc(x.faculty)} faculty, ${esc(x.logged)}</small></div>`).join('') || '<p>No imports yet.</p>';
+    ui.handoff($('log'), () => { $('log').innerHTML = html; });
+  } catch (e) { $('log').innerHTML = '<p>History unavailable. Check that the server is running.</p>'; }
 }
 
 async function uploadFile() {
@@ -175,23 +177,46 @@ async function uploadFile() {
   form.append('ratingType', type);
   form.append('schoolYear', sy);
   busy = true;
-  $('import').disabled = $('cancel').disabled = true;
-  say('Uploading...', '#2448b0');
+  $('cancel').disabled = true;
+  say('Uploading the file...');
+  const bar = ui.progress($('import'));
   try {
-    const res = await fetch(`${API}/upload`, { method: 'POST', body: form });
-    const result = await res.json();
-    if (!res.ok) return say('Error: ' + result.error, '#b00020');
+    const { ok, result } = await send(form, p => {
+      bar.set(p);
+      // The file has arrived. How long the server needs to save the scores isn't known.
+      if (p === 1) { bar.wait(); say('Saving scores to the database...'); }
+    });
+    if (!ok) { bar.reset(); return say('Import failed: ' + result.error, 'bad'); }
+    await bar.seen();
     drawLog();
+    step(3);
+    say('');
+    bar.done('Imported');
+    await ui.success($('preview'), 'Scores imported', `${result.processed ?? 0} faculty records from ${name}`, 2000);
     reset();
     step(3);
-    say(result.message || 'Upload successful', '#12825e');
+    say(result.message || 'Upload successful', 'good');
   } catch (e) {
     console.error(e);
-    say('Network error. Check that the server is running.', '#b00020');
+    bar.reset();
+    say('Network error. Check that the server is running.', 'bad');
   } finally {
     busy = false;
-    $('import').disabled = $('cancel').disabled = false;
+    $('cancel').disabled = false;
   }
+}
+
+// fetch can't report upload progress, so this one uses XMLHttpRequest
+function send(form, progress) {
+  return new Promise((resolve, reject) => {
+    const x = new XMLHttpRequest();
+    x.open('POST', `${API}/upload`);
+    x.upload.onprogress = e => { if (e.lengthComputable) progress(e.loaded / e.total); };
+    x.upload.onload = () => progress(1);
+    x.onload = () => { try { resolve({ ok: x.status < 400, result: JSON.parse(x.responseText) }); } catch (e) { reject(e); } };
+    x.onerror = reject;
+    x.send(form);
+  });
 }
 
 const drop = $('drop');
@@ -200,13 +225,13 @@ $('fileInput').onchange = e => choose(e.target.files[0]);
 drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
 drop.ondragleave = () => drop.classList.remove('over');
 drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); choose(e.dataTransfer.files[0]); };
-$('cancel').onclick = () => { reset(); say(''); };
+$('cancel').onclick = () => { reset(); say(''); drop.focus(); };
 $('import').onclick = uploadFile;
 $('ratingType').onchange = $('schoolYearSelect').onchange = check;
 step(1);
+$('log').innerHTML = ui.skeleton(4, 40);
 drawLog();
 loadSchoolYears();
 </script>
-<script src="Asset/JS/header.js"></script>
 </body>
 </html>

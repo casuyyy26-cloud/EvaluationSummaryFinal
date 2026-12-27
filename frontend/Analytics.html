@@ -1,466 +1,436 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Analytics Dashboard</title>
-    <link rel="stylesheet" href="Asset/CSS/styles.css">
-    
-    <script>
-        const role = localStorage.getItem('userRole');
-        const userEmail = localStorage.getItem('userEmail');
-
-        // Admin only
-        if (!role || role.toLowerCase() !== 'admin') {
-            alert("Security Redirect: You do not have permission to view this page.");
-            window.location.href = 'summary.html';
-        }
-
-        function logoutUser() {
-            localStorage.clear();
-            window.location.href = 'index.html';
-        }
-    </script>
-
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <style>
-        body { background-color: #f0f4f0; font-family: 'Arial', sans-serif; margin: 0; }
-        header { display: flex; justify-content: space-between; align-items: center; padding: 15px 40px; background-color: #fff; border-bottom: 1px solid #ddd; }
-        .brand { display: flex; align-items: center; gap: 15px; }
-        .gfislogosummary { height: 50px; }
-        nav a { margin: 0 15px; text-decoration: none; color: #333; font-weight: bold; }
-        nav a.active { color: #800000; border-bottom: 2px solid #800000; }
-        .logout-btn { background: #3f0d12; color: white; padding: 8px 20px; text-decoration: none; border-radius: 5px; cursor: pointer; border: none; font-size: 16px; }
-        .card-avatar { display: flex; align-items: center; justify-content: center; font-weight: bold; border-radius: 50%; }
-
-        .main-content { padding: 40px; max-width: 1200px; margin: 0 auto; }
-
-        .filter-card { background: white; padding: 20px 30px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); margin-bottom: 30px; display: flex; align-items: center; justify-content: center; gap: 20px; flex-wrap: wrap; }
-        .filter-group { display: flex; align-items: center; gap: 10px; }
-        .filter-label { font-weight: 600; color: #555; font-size: 15px; white-space: nowrap; }
-        select { padding: 10px 15px; font-size: 15px; border: 1px solid #ddd; border-radius: 5px; background-color: #f9f9f9; cursor: pointer; min-width: 230px; }
-        select:focus { outline: none; border-color: #800000; background: #fff; }
-        .filter-divider { width: 1px; height: 36px; background: #ddd; }
-
-        /* Teacher view — show their name as a static label instead of a dropdown */
-        .teacher-label { font-size: 15px; font-weight: bold; color: #800000; background: #ffebee; padding: 10px 18px; border-radius: 5px; border: 1px solid #f5c6cb; }
-
-        .chart-card, .table-card { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); margin-bottom: 30px; display: none; }
-        .chart-container { position: relative; height: 400px; width: 100%; }
-        .chart-container.tall { height: 520px; }
-
-        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
-        th { background: #800000; color: white; padding: 12px; text-align: left; }
-        td { padding: 12px; border-bottom: 1px solid #eee; color: #333; }
-        tr:last-child td { border-bottom: none; }
-        .score-badge { font-weight: bold; color: #800000; background: #ffebee; padding: 5px 10px; border-radius: 15px; }
-        .no-data { text-align: center; color: #999; padding: 40px; font-style: italic; }
-        h2 { color: #800000; margin-bottom: 15px; border-bottom: 2px solid #eee; padding-bottom: 10px; }
-        .legend-note { font-size: 13px; color: #777; margin-top: 8px; font-style: italic; }
-
-        .loading-overlay { display: none; position: fixed; inset: 0; background: rgba(255,255,255,0.7); z-index: 999; align-items: center; justify-content: center; flex-direction: column; gap: 12px; }
-        .loading-overlay.active { display: flex; }
-        .spinner { width: 40px; height: 40px; border: 4px solid #eee; border-top-color: #800000; border-radius: 50%; animation: spin 0.7s linear infinite; }
-        @keyframes spin { to { transform: rotate(360deg); } }
-        .loading-text { color: #800000; font-weight: 600; }
-
-        option.divider { color: #aaa; font-style: italic; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analytics Dashboard</title>
+<meta name="description" content="Charts of faculty evaluation scores by group and school year.">
+<meta name="theme-color" content="#222b26">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GFIS Faculty Evaluation Portal">
+<meta property="og:title" content="Analytics Dashboard">
+<meta property="og:description" content="Charts of faculty evaluation scores by group and school year.">
+<meta property="og:image" content="Asset/JPG/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Green Fields Integrated School Faculty Evaluation Portal">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="Asset/JPG/gfislogo.png">
 <link rel="stylesheet" href="Asset/CSS/theme.css">
+<script src="Asset/js/ui.js"></script>
+<script>
+const role = localStorage.getItem('userRole');
+if (!role || role.toLowerCase() !== 'admin') {
+  alert("Security Redirect: You do not have permission to view this page.");
+  window.location.href = 'summary.html';
+}
+const userEmail = localStorage.getItem('userEmail');
+</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+.filters{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:24px}
+.filters>div{flex:1 1 240px;min-width:0}.filters label,.filter-label{display:block;margin-bottom:6px;font-weight:600;font-size:15px}
+.teacher-label{display:inline-block;padding:10px 16px;border-radius:8px;background:var(--brand-soft);color:var(--brand-text);font-weight:700}
+main>.panel{margin-bottom:24px}
+#chartCard,#tableCard{animation:wipe calc(.6s*var(--pace)) var(--ease)}
+#chartCard,#tableCard,.extra{transition:opacity .2s}
+.busy #chartCard,.busy #tableCard,.busy .extra{opacity:.45}
+.chart-container{position:relative;height:400px;width:100%}.chart-container.tall{height:480px}
+.no-data{text-align:center;color:var(--mute);padding:40px 10px;font-weight:500}
+.legend-note{margin-top:8px}
+.extra p{margin-top:16px;padding:12px 14px;border-radius:8px;background:var(--warn-soft);color:var(--warn);font-weight:500}
+@media(max-width:700px){.chart-container,.chart-container.tall{height:340px}}
+</style>
 </head>
 <body>
-
-    <div class="loading-overlay" id="loadingOverlay">
-        <div class="spinner"></div>
-        <div class="loading-text">Loading data…</div>
+<header></header>
+<main>
+    <div class="page-head"><h2 data-decode>Analytics</h2></div>
+    <div class="panel filters">
+        <div>
+            <label for="facultySelect">Faculty</label>
+            <select id="facultySelect" onchange="onFacultyChange()"><option value="" disabled selected>Choose a faculty member</option></select>
+            <!-- Teachers see their own name instead of the list -->
+            <span class="teacher-label" id="teacherNameLabel" style="display:none;"></span>
+        </div>
+        <div>
+            <label for="yearSelect">School year</label>
+            <select id="yearSelect" onchange="onYearChange()"><option value="" disabled selected>Choose a school year</option><option value="__ALL__">All years</option></select>
+        </div>
     </div>
 
-    <header></header>
+    <div class="panel" id="loading" role="status"><span class="sr">Loading charts</span><span class="sk" style="height:28px;width:45%;margin-bottom:18px"></span><span class="sk" style="height:360px"></span></div>
 
-    <div class="main-content">
-
-        <div class="filter-card">
-            <!-- Faculty selector: dropdown for admin, static label for teacher -->
-            <div class="filter-group" id="facultyFilterGroup">
-                <span class="filter-label">View Analytics For:</span>
-                <select id="facultySelect" onchange="onFacultyChange()">
-                    <option value="" disabled selected>-- Select a Faculty Member --</option>
-                </select>
-                <!-- Teacher sees their own name as a badge instead -->
-                <span class="teacher-label" id="teacherNameLabel" style="display:none;"></span>
-            </div>
-
-            <div class="filter-divider"></div>
-
-            <div class="filter-group">
-                <span class="filter-label">School Year:</span>
-                <select id="yearSelect" onchange="onYearChange()">
-                    <option value="" disabled selected>-- Select School Year --</option>
-                    <option value="__ALL__">📅 All Years</option>
-                </select>
-            </div>
-        </div>
-
-        <div class="chart-card" id="chartCard">
-            <h2 id="chartTitle">Performance</h2>
-            <div class="chart-container" id="chartContainer">
-                <canvas id="performanceChart"></canvas>
-            </div>
-            <p class="legend-note" id="legendNote" style="display:none;">
-                💡 Hover over bars for exact scores. Click legend items to toggle rating types.
-            </p>
-        </div>
-
-        <div class="table-card" id="tableCard">
-            <h2 id="tableTitle">Details</h2>
-            <div id="noDataMsg" class="no-data" style="display:none;"></div>
-            <table id="dataTable" style="display:none;">
-                <thead><tr id="tableHead"></tr></thead>
-                <tbody id="historyTableBody"></tbody>
-            </table>
-        </div>
-
+    <div class="panel chart-card" id="chartCard" style="display:none">
+        <h2 id="chartTitle">Performance</h2>
+        <div class="chart-container" id="chartContainer"><canvas id="performanceChart" role="img" aria-label="Chart of the scores listed in the table below"></canvas></div>
+        <p class="legend-note small" id="legendNote" style="display:none;">Point at a bar for the exact score. Select a legend item to hide or show that group.</p>
     </div>
 
-    <script>
-        let myChart = null;
-        let allSummaryData = [];
-        let currentFaculty = null;
-        let currentYear = null;
-        const isAdmin = role.toLowerCase() === 'admin';
+    <div class="panel table-card" id="tableCard" style="display:none">
+        <h2 id="tableTitle">Details</h2>
+        <div id="noDataMsg" class="no-data" style="display:none;"></div>
+        <table id="dataTable" style="display:none;"><thead><tr id="tableHead"></tr></thead><tbody id="historyTableBody"></tbody></table>
+    </div>
+</main>
+<script src="Asset/js/header.js"></script>
+<script>
+let myChart = null;
+const token = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+function chartColors() {
+    Chart.defaults.color = token('--mute');
+    Chart.defaults.borderColor = token('--line');
+    Chart.defaults.font.family = token('--font');
+    Chart.defaults.font.weight = 500;
+    if (ui.calm.matches || !ui.pace) Chart.defaults.animation = false;
+}
+chartColors();
+addEventListener('themechange', () => { chartColors(); if (currentFaculty && currentYear) loadAnalytics(); });
+let allSummaryData = [];
+let currentFaculty = null;
+let currentYear = null;
+const isAdmin = role.toLowerCase() === 'admin';
 
-        const TYPE_COLORS = {
-            'Student': { bg: '#38bdf8', border: '#38bdf8' },
-            'Peer': { bg: '#12ad7d', border: '#12ad7d' },
-            'Head': { bg: '#5a5cf0', border: '#5a5cf0' },
-            'Principal': { bg: '#8b5cf6', border: '#8b5cf6' }
-        };
 
-        // ─── INIT ─────────────────────────────────────────────
-        async function init() {
-            // Hide admin-only nav links for teachers
-            if (!isAdmin) {
-                document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'none');
-            }
+// ─── INIT ─────────────────────────────────────────────
+async function init() {
+    // Hide admin-only nav links for teachers
+    if (!isAdmin) {
+        document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'none');
+    }
 
-            await loadYearList();
+    await loadYearList();
 
-            if (isAdmin) {
-                await loadAdminFacultyList();
-            } else {
-                await loadTeacherView();
-            }
+    if (isAdmin) {
+        await loadAdminFacultyList();
+        // Open on the overview, so the page is useful before anyone picks a filter
+        document.getElementById('facultySelect').value = currentFaculty = '__ALL__';
+        document.getElementById('yearSelect').value = currentYear = '__ALL__';
+        if (allSummaryData.length) loadAnalytics();
+        else { showLoading(false); showNoData('No evaluation data yet. Upload a file to see charts here.'); }
+    } else {
+        await loadTeacherView();
+    }
+}
+
+// ─── ADMIN: full faculty dropdown ─────────────────────
+async function loadAdminFacultyList() {
+    try {
+        const res = await fetch('http://localhost:3000/api/summary');
+        allSummaryData = await res.json();
+        const select = document.getElementById('facultySelect');
+
+        const allOpt = document.createElement('option');
+        allOpt.value = '__ALL__';
+        allOpt.innerText = 'All faculty: overview';
+        select.appendChild(allOpt);
+
+        const divOpt = document.createElement('option');
+        divOpt.disabled = true;
+        divOpt.innerText = 'Individual faculty';
+        divOpt.className = 'divider';
+        select.appendChild(divOpt);
+
+        const names = [...new Set(allSummaryData.map(r => r.faculty_name))].sort((a, b) => a.localeCompare(b));
+        names.forEach(name => {
+            const opt = document.createElement('option');
+            opt.value = name;
+            opt.innerText = name;
+            select.appendChild(opt);
+        });
+    } catch (e) { console.error("Error loading faculty list:", e); }
+}
+
+// ─── TEACHER: show own name, auto-load their data ──────
+async function loadTeacherView() {
+    try {
+        document.getElementById('facultySelect').style.display = 'none';
+
+        const res = await fetch(`http://localhost:3000/api/user-faculty-name?email=${encodeURIComponent(userEmail)}`);
+        const data = await res.json();
+
+        if (!data.faculty_name) {
+            showNoData("Your account name doesn't match any faculty record. Please contact the admin.");
+            document.getElementById('teacherNameLabel').style.display = 'inline-block';
+            document.getElementById('teacherNameLabel').innerText = '⚠️ No matching record';
+            return;
         }
 
-        // ─── ADMIN: full faculty dropdown ─────────────────────
-        async function loadAdminFacultyList() {
-            try {
-                const res = await fetch('http://localhost:3000/api/summary');
-                allSummaryData = await res.json();
-                const select = document.getElementById('facultySelect');
+        currentFaculty = data.faculty_name;
 
-                const allOpt = document.createElement('option');
-                allOpt.value = '__ALL__';
-                allOpt.innerText = '📊 All Faculty — Overview';
-                select.appendChild(allOpt);
+        const label = document.getElementById('teacherNameLabel');
+        label.style.display = 'inline-block';
+        label.innerText = `👤 ${currentFaculty}`;
 
-                const divOpt = document.createElement('option');
-                divOpt.disabled = true;
-                divOpt.innerText = '── Individual Faculty ──';
-                divOpt.className = 'divider';
-                select.appendChild(divOpt);
+        const summaryRes = await fetch('http://localhost:3000/api/summary');
+        allSummaryData = await summaryRes.json();
 
-                const names = [...new Set(allSummaryData.map(r => r.faculty_name))].sort((a, b) => a.localeCompare(b));
-                names.forEach(name => {
-                    const opt = document.createElement('option');
-                    opt.value = name;
-                    opt.innerText = name;
-                    select.appendChild(opt);
-                });
-            } catch (e) { console.error("Error loading faculty list:", e); }
-        }
-
-        // ─── TEACHER: show own name, auto-load their data ──────
-        async function loadTeacherView() {
-            try {
-                document.getElementById('facultySelect').style.display = 'none';
-
-                const res = await fetch(`http://localhost:3000/api/user-faculty-name?email=${encodeURIComponent(userEmail)}`);
-                const data = await res.json();
-
-                if (!data.faculty_name) {
-                    showNoData("Your account name doesn't match any faculty record. Please contact the admin.");
-                    document.getElementById('teacherNameLabel').style.display = 'inline-block';
-                    document.getElementById('teacherNameLabel').innerText = '⚠️ No matching record';
-                    return;
-                }
-
-                currentFaculty = data.faculty_name;
-
-                const label = document.getElementById('teacherNameLabel');
-                label.style.display = 'inline-block';
-                label.innerText = `👤 ${currentFaculty}`;
-
-                const summaryRes = await fetch('http://localhost:3000/api/summary');
-                allSummaryData = await summaryRes.json();
-
-                // If user already picked a year before name loaded, trigger the chart now
-                const selectedYear = document.getElementById('yearSelect').value;
-                if (selectedYear) {
-                    currentYear = selectedYear;
-                    loadAnalytics();
-                }
-
-            } catch (e) {
-                console.error("Error loading teacher view:", e);
-                showNoData("Could not load your faculty data. Please try again.");
-            }
-        }
-
-        async function loadYearList() {
-            try {
-                const res = await fetch('http://localhost:3000/api/school-years/all');
-                const years = await res.json();
-                const select = document.getElementById('yearSelect');
-                years.forEach(y => {
-                    const opt = document.createElement('option');
-                    opt.value = y.Year_String;
-                    opt.innerText = y.is_archived ? `${y.Year_String} (Archived)` : y.Year_String;
-                    select.appendChild(opt);
-                });
-            } catch (e) { console.error("Error loading year list:", e); }
-        }
-
-        // ─── CHANGE HANDLERS ──────────────────────────────────
-        function onFacultyChange() {
-            currentFaculty = document.getElementById('facultySelect').value;
-            currentYear = document.getElementById('yearSelect').value || null;
-            if (currentFaculty && currentYear) loadAnalytics();
-            else hideCharts();
-        }
-
-        function onYearChange() {
-            currentYear = document.getElementById('yearSelect').value;
-            if (isAdmin) currentFaculty = document.getElementById('facultySelect').value;
-            // For teacher, currentFaculty is set async — only proceed if it's ready
-            if (!currentYear || !currentFaculty) return;
+        // If user already picked a year before name loaded, trigger the chart now
+        const selectedYear = document.getElementById('yearSelect').value;
+        if (selectedYear) {
+            currentYear = selectedYear;
             loadAnalytics();
         }
 
-        function loadAnalytics() {
-            if (currentFaculty === '__ALL__') {
-                loadAllFacultyAnalytics();
-            } else {
-                loadSingleFacultyAnalytics();
+    } catch (e) {
+        console.error("Error loading teacher view:", e);
+        showNoData("Could not load your faculty data. Please try again.");
+    }
+}
+
+async function loadYearList() {
+    try {
+        const res = await fetch('http://localhost:3000/api/school-years/all');
+        const years = await res.json();
+        const select = document.getElementById('yearSelect');
+        years.forEach(y => {
+            const opt = document.createElement('option');
+            opt.value = y.Year_String;
+            opt.innerText = y.is_archived ? `${y.Year_String} (Archived)` : y.Year_String;
+            select.appendChild(opt);
+        });
+    } catch (e) { console.error("Error loading year list:", e); }
+}
+
+// ─── CHANGE HANDLERS ──────────────────────────────────
+function onFacultyChange() {
+    currentFaculty = document.getElementById('facultySelect').value;
+    currentYear = document.getElementById('yearSelect').value || null;
+    if (currentFaculty && currentYear) loadAnalytics();
+    else hideCharts();
+}
+
+function onYearChange() {
+    currentYear = document.getElementById('yearSelect').value;
+    if (isAdmin) currentFaculty = document.getElementById('facultySelect').value;
+    // For teacher, currentFaculty is set async — only proceed if it's ready
+    if (!currentYear || !currentFaculty) return;
+    loadAnalytics();
+}
+
+function loadAnalytics() {
+    if (currentFaculty === '__ALL__') {
+        loadAllFacultyAnalytics();
+    } else {
+        loadSingleFacultyAnalytics();
+    }
+}
+
+// ─── ALL FACULTY — BAR CHART (admin only) ─────────────
+async function loadAllFacultyAnalytics() {
+    showLoading(true);
+    try {
+        let filtered = allSummaryData;
+        if (currentYear !== '__ALL__') {
+            filtered = allSummaryData.filter(r => r.school_year === currentYear);
+        }
+
+        const facultyMap = {};
+        filtered.forEach(row => {
+            if (!facultyMap[row.faculty_name]) {
+                facultyMap[row.faculty_name] = { student: 0, peer: 0, head: 0, principal: 0 };
             }
+            const f = facultyMap[row.faculty_name];
+            f.student   = Math.max(f.student,   parseFloat(row.student_rating)    || 0);
+            f.peer      = Math.max(f.peer,      parseFloat(row.peer_rating)        || 0);
+            f.head      = Math.max(f.head,      parseFloat(row.coordinator_rating) || 0);
+            f.principal = Math.max(f.principal, parseFloat(row.principal_rating)   || 0);
+        });
+
+        const facultyNames = Object.keys(facultyMap).sort((a, b) => a.localeCompare(b));
+        const yearLabel = currentYear === '__ALL__' ? 'All Years' : currentYear;
+
+        if (facultyNames.length === 0) {
+            hideCharts();
+            showNoData(`No data found for school year: ${yearLabel}`);
+            return;
         }
 
-        // ─── ALL FACULTY — BAR CHART (admin only) ─────────────
-        async function loadAllFacultyAnalytics() {
-            showLoading(true);
-            try {
-                let filtered = allSummaryData;
-                if (currentYear !== '__ALL__') {
-                    filtered = allSummaryData.filter(r => r.school_year === currentYear);
+        document.getElementById('chartTitle').innerText = `All Faculty Performance — ${yearLabel}`;
+        document.getElementById('legendNote').style.display = 'block';
+        document.getElementById('chartContainer').className = 'chart-container tall';
+
+        const ratingTypes = ['Student', 'Peer', 'Head', 'Principal'];
+        const typeKeys    = ['student', 'peer', 'head', 'principal'];
+
+        const datasets = ratingTypes.map((type, i) => ({
+            label: type,
+            data: facultyNames.map(n => facultyMap[n][typeKeys[i]] > 0 ? facultyMap[n][typeKeys[i]] : null),
+            backgroundColor: token(`--c${i + 1}`),
+            borderColor:     token(`--c${i + 1}`),
+            borderWidth: 1,
+            borderRadius: 4
+        }));
+
+        const ctx = document.getElementById('performanceChart').getContext('2d');
+        if (myChart) myChart.destroy();
+        document.getElementById('chartCard').style.display = 'block';
+
+        myChart = new Chart(ctx, {
+            type: 'bar',
+            data: { labels: facultyNames, datasets },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { min: 0, max: 5, ticks: { stepSize: 0.5 }, title: { display: true, text: 'Score (out of 5.00)' } },
+                    x: { ticks: { maxRotation: 40, minRotation: 20, font: { size: 11 } } }
+                },
+                plugins: {
+                    legend: { display: true, position: 'top', labels: { boxWidth: 14, padding: 16 } },
+                    tooltip: { callbacks: { label: c => c.raw !== null ? `${c.dataset.label}: ${Number(c.raw).toFixed(2)}` : `${c.dataset.label}: No data` } }
                 }
+            }
+        });
 
-                const facultyMap = {};
-                filtered.forEach(row => {
-                    if (!facultyMap[row.faculty_name]) {
-                        facultyMap[row.faculty_name] = { student: 0, peer: 0, head: 0, principal: 0 };
-                    }
-                    const f = facultyMap[row.faculty_name];
-                    f.student   = Math.max(f.student,   parseFloat(row.student_rating)    || 0);
-                    f.peer      = Math.max(f.peer,      parseFloat(row.peer_rating)        || 0);
-                    f.head      = Math.max(f.head,      parseFloat(row.coordinator_rating) || 0);
-                    f.principal = Math.max(f.principal, parseFloat(row.principal_rating)   || 0);
-                });
+        // Summary table
+        document.getElementById('tableTitle').innerText = `Faculty Summary — ${yearLabel}`;
+        document.getElementById('tableHead').innerHTML = `
+            <th width="32%">Faculty Name</th>
+            <th width="17%">Student</th><th width="17%">Peer</th>
+            <th width="17%">Head</th><th width="17%">Principal</th>
+        `;
+        const tbody = document.getElementById('historyTableBody');
+        tbody.innerHTML = '';
+        facultyNames
+            .map(name => {
+                const r = facultyMap[name];
+                const vals = [r.student, r.peer, r.head, r.principal].filter(v => v > 0);
+                const avg = vals.length > 0 ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
+                return { name, ...r, avg };
+            })
+            .sort((a, b) => b.avg - a.avg)
+            .forEach(row => {
+                const fmt = v => v > 0 ? `<span class="score-badge">${v.toFixed(2)}</span>` : '–';
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td><strong>${ui.esc(row.name)}</strong></td><td>${fmt(row.student)}</td><td>${fmt(row.peer)}</td><td>${fmt(row.head)}</td><td>${fmt(row.principal)}</td>`;
+                tbody.appendChild(tr);
+            });
 
-                const facultyNames = Object.keys(facultyMap).sort((a, b) => a.localeCompare(b));
-                const yearLabel = currentYear === '__ALL__' ? 'All Years' : currentYear;
+        document.getElementById('noDataMsg').style.display = 'none';
+        ui.stack(document.getElementById('dataTable'));
+        document.getElementById('dataTable').style.display = '';
+        document.getElementById('tableCard').style.display = 'block';
 
-                if (facultyNames.length === 0) {
-                    hideCharts();
-                    showNoData(`No data found for school year: ${yearLabel}`);
-                    return;
+    } catch (e) { console.error("Error:", e); }
+    finally { showLoading(false); }
+}
+
+// ─── INDIVIDUAL — LINE CHART ───────────────────────────
+async function loadSingleFacultyAnalytics() {
+    showLoading(true);
+    try {
+        let historyData;
+        if (currentYear === '__ALL__') {
+            const res = await fetch(`http://localhost:3000/api/analytics/${encodeURIComponent(currentFaculty)}`);
+            historyData = await res.json();
+        } else {
+            const res = await fetch(`http://localhost:3000/api/analytics-by-year/${encodeURIComponent(currentFaculty)}/${encodeURIComponent(currentYear)}`);
+            historyData = await res.json();
+        }
+
+        document.getElementById('legendNote').style.display = 'none';
+        document.getElementById('chartContainer').className = 'chart-container';
+        const yearLabel = currentYear === '__ALL__' ? 'All Years' : currentYear;
+
+        if (!historyData || historyData.length === 0) {
+            hideCharts();
+            showNoData(`No data found for ${currentFaculty} in ${yearLabel}.`);
+            return;
+        }
+
+        document.getElementById('chartTitle').innerText = `${currentFaculty} — ${yearLabel}`;
+
+        const labels = historyData.map(h => new Date(h.date_logged).toLocaleDateString());
+        const scores = historyData.map(h => parseFloat(h.score));
+        const types  = historyData.map(h => h.rating_type);
+
+        const ctx = document.getElementById('performanceChart').getContext('2d');
+        if (myChart) myChart.destroy();
+        document.getElementById('chartCard').style.display = 'block';
+
+        myChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels,
+                datasets: [{
+                    label: 'Score',
+                    data: scores,
+                    borderColor: token('--brand-text'),
+                    backgroundColor: token('--brand-text'),
+                    borderWidth: 2,
+                    pointBackgroundColor: token('--brand-text'),
+                    pointRadius: 6,
+                    tension: 0.3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: { y: { min: 1, max: 5, ticks: { stepSize: 0.5 } } },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { callbacks: { label: c => `${types[c.dataIndex]}: ${Number(c.raw).toFixed(2)}` } }
                 }
+            }
+        });
 
-                document.getElementById('chartTitle').innerText = `All Faculty Performance — ${yearLabel}`;
-                document.getElementById('legendNote').style.display = 'block';
-                document.getElementById('chartContainer').className = 'chart-container tall';
+        document.getElementById('tableTitle').innerText = `${currentFaculty} — History (${yearLabel})`;
+        document.getElementById('tableHead').innerHTML = `
+            <th width="35%">Date Uploaded</th>
+            <th width="30%">Evaluator Type</th>
+            <th width="35%">Score</th>
+        `;
+        const tbody = document.getElementById('historyTableBody');
+        tbody.innerHTML = '';
+        [...historyData].reverse().forEach(row => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${new Date(row.date_logged).toLocaleString()}</td>
+                <td>${row.rating_type}</td>
+                <td><span class="score-badge">${parseFloat(row.score).toFixed(2)} / 5.00</span></td>
+            `;
+            tbody.appendChild(tr);
+        });
+        ui.stack(document.getElementById('dataTable'));
 
-                const ratingTypes = ['Student', 'Peer', 'Head', 'Principal'];
-                const typeKeys    = ['student', 'peer', 'head', 'principal'];
+        document.getElementById('noDataMsg').style.display = 'none';
+        document.getElementById('dataTable').style.display = '';
+        document.getElementById('tableCard').style.display = 'block';
 
-                const datasets = ratingTypes.map((type, i) => ({
-                    label: type,
-                    data: facultyNames.map(n => facultyMap[n][typeKeys[i]] > 0 ? facultyMap[n][typeKeys[i]] : null),
-                    backgroundColor: TYPE_COLORS[type].bg,
-                    borderColor:     TYPE_COLORS[type].border,
-                    borderWidth: 1,
-                    borderRadius: 4
-                }));
+    } catch (e) { console.error("Error:", e); }
+    finally { showLoading(false); }
+}
 
-                const ctx = document.getElementById('performanceChart').getContext('2d');
-                if (myChart) myChart.destroy();
-                document.getElementById('chartCard').style.display = 'block';
+// ─── HELPERS ──────────────────────────────────────────
+function hideCharts() {
+    document.getElementById('chartCard').style.display = 'none';
+    document.getElementById('tableCard').style.display = 'none';
+    if (myChart) { myChart.destroy(); myChart = null; }
+}
 
-                myChart = new Chart(ctx, {
-                    type: 'bar',
-                    data: { labels: facultyNames, datasets },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        scales: {
-                            y: { min: 0, max: 5, ticks: { stepSize: 0.5 }, title: { display: true, text: 'Score (out of 5.00)', color: '#555' } },
-                            x: { ticks: { maxRotation: 40, minRotation: 20, font: { size: 11 } } }
-                        },
-                        plugins: {
-                            legend: { display: true, position: 'top', labels: { boxWidth: 14, padding: 16 } },
-                            tooltip: { callbacks: { label: c => c.raw !== null ? `${c.dataset.label}: ${Number(c.raw).toFixed(2)}` : `${c.dataset.label}: No data` } }
-                        }
-                    }
-                });
+function showNoData(msg) {
+    document.getElementById('loading').hidden = true;
+    document.getElementById('tableTitle').innerText = 'No data';
+    document.getElementById('noDataMsg').innerText = msg;
+    document.getElementById('noDataMsg').style.display = 'block';
+    document.getElementById('dataTable').style.display = 'none';
+    document.getElementById('tableCard').style.display = 'block';
+}
 
-                // Summary table
-                document.getElementById('tableTitle').innerText = `Faculty Summary — ${yearLabel}`;
-                document.getElementById('tableHead').innerHTML = `
-                    <th width="32%">Faculty Name</th>
-                    <th width="17%">Student</th><th width="17%">Peer</th>
-                    <th width="17%">Head</th><th width="17%">Principal</th>
-                `;
-                const tbody = document.getElementById('historyTableBody');
-                tbody.innerHTML = '';
-                facultyNames
-                    .map(name => {
-                        const r = facultyMap[name];
-                        const vals = [r.student, r.peer, r.head, r.principal].filter(v => v > 0);
-                        const avg = vals.length > 0 ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
-                        return { name, ...r, avg };
-                    })
-                    .sort((a, b) => b.avg - a.avg)
-                    .forEach(row => {
-                        const fmt = v => v > 0 ? `<span class="score-badge">${v.toFixed(2)}</span>` : `<span style="color:#ccc;">—</span>`;
-                        const tr = document.createElement('tr');
-                        tr.innerHTML = `<td><strong>${row.name}</strong></td><td>${fmt(row.student)}</td><td>${fmt(row.peer)}</td><td>${fmt(row.head)}</td><td>${fmt(row.principal)}</td>`;
-                        tbody.appendChild(tr);
-                    });
+// First load shows a skeleton. Later loads keep the old chart and dim it, only if the wait is noticeable.
+let slow = 0;
+function showLoading(visible) {
+    clearTimeout(slow);
+    if (visible) slow = setTimeout(() => document.querySelector('main').classList.add('busy'), 150);
+    else {
+        document.querySelector('main').classList.remove('busy');
+        document.getElementById('loading').hidden = true;
+    }
+}
 
-                document.getElementById('noDataMsg').style.display = 'none';
-                document.getElementById('dataTable').style.display = 'table';
-                document.getElementById('tableCard').style.display = 'block';
-
-            } catch (e) { console.error("Error:", e); }
-            finally { showLoading(false); }
-        }
-
-        // ─── INDIVIDUAL — LINE CHART ───────────────────────────
-        async function loadSingleFacultyAnalytics() {
-            showLoading(true);
-            try {
-                let historyData;
-                if (currentYear === '__ALL__') {
-                    const res = await fetch(`http://localhost:3000/api/analytics/${encodeURIComponent(currentFaculty)}`);
-                    historyData = await res.json();
-                } else {
-                    const res = await fetch(`http://localhost:3000/api/analytics-by-year/${encodeURIComponent(currentFaculty)}/${encodeURIComponent(currentYear)}`);
-                    historyData = await res.json();
-                }
-
-                document.getElementById('legendNote').style.display = 'none';
-                document.getElementById('chartContainer').className = 'chart-container';
-                const yearLabel = currentYear === '__ALL__' ? 'All Years' : currentYear;
-
-                if (!historyData || historyData.length === 0) {
-                    hideCharts();
-                    showNoData(`No data found for ${currentFaculty} in ${yearLabel}.`);
-                    return;
-                }
-
-                document.getElementById('chartTitle').innerText = `${currentFaculty} — ${yearLabel}`;
-
-                const labels = historyData.map(h => new Date(h.date_logged).toLocaleDateString());
-                const scores = historyData.map(h => parseFloat(h.score));
-                const types  = historyData.map(h => h.rating_type);
-
-                const ctx = document.getElementById('performanceChart').getContext('2d');
-                if (myChart) myChart.destroy();
-                document.getElementById('chartCard').style.display = 'block';
-
-                myChart = new Chart(ctx, {
-                    type: 'line',
-                    data: {
-                        labels,
-                        datasets: [{
-                            label: 'Score',
-                            data: scores,
-                            borderColor: '#800000',
-                            backgroundColor: 'rgba(128,0,0,0.05)',
-                            borderWidth: 2,
-                            pointBackgroundColor: '#800000',
-                            pointRadius: 6,
-                            tension: 0.3
-                        }]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        scales: { y: { min: 1, max: 5, ticks: { stepSize: 0.5 } } },
-                        plugins: {
-                            legend: { display: false },
-                            tooltip: { callbacks: { label: c => `${types[c.dataIndex]}: ${Number(c.raw).toFixed(2)}` } }
-                        }
-                    }
-                });
-
-                document.getElementById('tableTitle').innerText = `${currentFaculty} — History (${yearLabel})`;
-                document.getElementById('tableHead').innerHTML = `
-                    <th width="35%">Date Uploaded</th>
-                    <th width="30%">Evaluator Type</th>
-                    <th width="35%">Score</th>
-                `;
-                const tbody = document.getElementById('historyTableBody');
-                tbody.innerHTML = '';
-                [...historyData].reverse().forEach(row => {
-                    const tr = document.createElement('tr');
-                    tr.innerHTML = `
-                        <td>${new Date(row.date_logged).toLocaleString()}</td>
-                        <td>${row.rating_type}</td>
-                        <td><span class="score-badge">${parseFloat(row.score).toFixed(2)} / 5.00</span></td>
-                    `;
-                    tbody.appendChild(tr);
-                });
-
-                document.getElementById('noDataMsg').style.display = 'none';
-                document.getElementById('dataTable').style.display = 'table';
-                document.getElementById('tableCard').style.display = 'block';
-
-            } catch (e) { console.error("Error:", e); }
-            finally { showLoading(false); }
-        }
-
-        // ─── HELPERS ──────────────────────────────────────────
-        function hideCharts() {
-            document.getElementById('chartCard').style.display = 'none';
-            document.getElementById('tableCard').style.display = 'none';
-            if (myChart) { myChart.destroy(); myChart = null; }
-        }
-
-        function showNoData(msg) {
-            document.getElementById('tableTitle').innerText = 'No Data';
-            document.getElementById('noDataMsg').innerText = msg;
-            document.getElementById('noDataMsg').style.display = 'block';
-            document.getElementById('dataTable').style.display = 'none';
-            document.getElementById('tableCard').style.display = 'block';
-        }
-
-        function showLoading(visible) {
-            document.getElementById('loadingOverlay').classList.toggle('active', visible);
-        }
-
-        init();
-    </script>
-<script src="Asset/JS/header.js"></script>
-<script src="Asset/JS/analytics-ui.js"></script>
+document.addEventListener('DOMContentLoaded', init);
+</script>
+<script src="Asset/js/analytics-ui.js"></script>
 </body>
 </html>
