@@ -1,9 +1,9 @@
 const express = require('express');
-const mysql = require('mysql');
 const multer = require('multer');
 const xlsx = require('xlsx');
 const cors = require('cors');
 const path = require('path');
+const pool = require('./db');
 
 let sentiment;
 try {
@@ -19,29 +19,12 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, '../frontend')));
 
-const db = mysql.createConnection({
-    host: process.env.MYSQLHOST || 'localhost',
-    user: process.env.MYSQLUSER || 'root',
-    password: process.env.MYSQLPASSWORD || '',
-    database: process.env.MYSQLDATABASE || 'faculty_evaluation_db',
-    port: process.env.MYSQLPORT || 3306
-});
-
-db.connect(err => {
-    if (err) {
-        console.error('❌ DB Connection Failed:', err);
-    } else {
-        console.log('✅ MySQL Connected!');
-        console.log('✅ All tables already exist from setup SQL — no patches needed.');
-    }
-});
+pool.query('SELECT 1')
+    .then(() => console.log('✅ Supabase Connected!'))
+    .catch(err => console.error('❌ DB Connection Failed:', err.message));
 
 const upload = multer({ storage: multer.memoryStorage() });
-const queryDB = (sql, params = []) => new Promise((resolve, reject) => {
-    db.query(sql, params, (err, results) => {
-        if (err) reject(err); else resolve(results);
-    });
-});
+const queryDB = async (sql, params = []) => (await pool.query(sql, params)).rows;
 
 let globalTeacherMap = {};
 
@@ -64,8 +47,9 @@ app.get('/api/summary', async (req, res) => {
             INNER JOIN Evaluation_Summaries e ON f.Faculty_ID = e.Faculty_ID
             INNER JOIN Evaluation_Types t ON e.Type_ID = t.Type_ID
             INNER JOIN School_Years sy ON e.School_Year = sy.Year_String
-            WHERE sy.is_archived = 0
+            WHERE sy.is_archived = false
             GROUP BY f.Faculty_ID, f.Faculty_Name, f.Department, e.School_Year
+            ORDER BY f.Faculty_ID, e.School_Year
         `;
         const rows = await queryDB(sql);
 
@@ -85,7 +69,7 @@ app.get('/api/summary', async (req, res) => {
 app.post('/api/update-department', async (req, res) => {
     const { facultyName, department } = req.body;
     try {
-        await queryDB("UPDATE Faculty SET Department = ? WHERE Faculty_Name = ?", [department, facultyName]);
+        await queryDB("UPDATE Faculty SET Department = $1 WHERE Faculty_Name = $2", [department, facultyName]);
         res.json({ success: true, message: "Department updated!" });
     } catch (e) { res.status(500).json({ error: e.message }); }
 });
@@ -96,10 +80,10 @@ app.post('/api/update-department', async (req, res) => {
 app.get('/api/student-breakdown/:name', async (req, res) => {
     try {
         const sql = `
-            SELECT gb.Grade_Level, gb.Average_Rating 
+            SELECT gb.Grade_Level AS "Grade_Level", gb.Average_Rating AS "Average_Rating" 
             FROM Grade_Breakdowns gb
             JOIN Faculty f ON gb.Faculty_ID = f.Faculty_ID
-            WHERE f.Faculty_Name = ?
+            WHERE f.Faculty_Name = $1
             ORDER BY gb.Grade_Level ASC
         `;
         const results = await queryDB(sql, [req.params.name]);
@@ -129,7 +113,13 @@ app.post('/api/upload', upload.single('ExcelFile'), async (req, res) => {
         'head': { typeId: 3, type: 'Head' }, 'principal': { typeId: 4, type: 'Principal' }
     };
 
+    // All or nothing: a dropped connection must not leave half a file imported
+    let client;
     try {
+        client = await pool.connect();
+        const queryDB = async (sql, params = []) => (await client.query(sql, params)).rows;
+        await queryDB('BEGIN');
+
         const workbook = xlsx.read(req.file.buffer, { type: 'buffer' });
         let processedCount = 0;
         let processedTypes = [];
@@ -156,7 +146,7 @@ app.post('/api/upload', upload.single('ExcelFile'), async (req, res) => {
                         if (name.length > 2) {
                             if (!globalTeacherMap[code] || globalTeacherMap[code].length <= 2) {
                                 globalTeacherMap[code] = name;
-                                await queryDB(`UPDATE Faculty SET Faculty_Name = ? WHERE Faculty_Name = ?`, [name, code]);
+                                await queryDB(`UPDATE Faculty SET Faculty_Name = $1 WHERE Faculty_Name = $2`, [name, code]);
                             }
                         }
                         teacherIndex++;
@@ -250,64 +240,68 @@ app.post('/api/upload', upload.single('ExcelFile'), async (req, res) => {
 
                 const average = count > 0 ? parseFloat((totalScore / count).toFixed(2)) : 0;
                 let facultyId;
-                const facRows = await queryDB("SELECT Faculty_ID FROM Faculty WHERE Faculty_Name = ?", [facultyName]);
-                if (facRows && facRows.length > 0) facultyId = facRows[0].Faculty_ID;
+                const facRows = await queryDB("SELECT Faculty_ID FROM Faculty WHERE Faculty_Name = $1", [facultyName]);
+                if (facRows && facRows.length > 0) facultyId = facRows[0].faculty_id;
                 else {
-                    const insertRes = await queryDB("INSERT INTO Faculty (Faculty_Name) VALUES (?)", [facultyName]);
-                    facultyId = insertRes.insertId;
+                    const insertRes = await queryDB("INSERT INTO Faculty (Faculty_Name) VALUES ($1) RETURNING Faculty_ID", [facultyName]);
+                    facultyId = insertRes[0].faculty_id;
                 }
 
                 if (targetSettings.type === 'Student' && autoDepartments.size > 0) {
                     const mappedDept = Array.from(autoDepartments).join(' & ');
-                    await queryDB("UPDATE Faculty SET Department = ? WHERE Faculty_ID = ?", [mappedDept, facultyId]);
+                    await queryDB("UPDATE Faculty SET Department = $1 WHERE Faculty_ID = $2", [mappedDept, facultyId]);
                 }
 
-                await queryDB("INSERT INTO Rating_History (Faculty_ID, Type_ID, Score, Date_Logged, School_Year) VALUES (?, ?, ?, NOW(), ?)", [facultyId, typeId, average, targetSchoolYear]);
+                await queryDB("INSERT INTO Rating_History (Faculty_ID, Type_ID, Score, Date_Logged, School_Year) VALUES ($1, $2, $3, NOW(), $4)", [facultyId, typeId, average, targetSchoolYear]);
 
-                const summaryRows = await queryDB("SELECT Summary_ID, Average_Rating FROM Evaluation_Summaries WHERE Faculty_ID = ? AND Type_ID = ? AND School_Year = ?", [facultyId, typeId, targetSchoolYear]);
+                const summaryRows = await queryDB("SELECT Summary_ID, Average_Rating FROM Evaluation_Summaries WHERE Faculty_ID = $1 AND Type_ID = $2 AND School_Year = $3", [facultyId, typeId, targetSchoolYear]);
                 let summaryId;
 
                 if (summaryRows && summaryRows.length > 0) {
-                    summaryId = summaryRows[0].Summary_ID;
-                    const oldAvg = parseFloat(summaryRows[0].Average_Rating || 0);
+                    summaryId = summaryRows[0].summary_id;
+                    const oldAvg = parseFloat(summaryRows[0].average_rating || 0);
                     let finalAvg = average;
                     if (oldAvg > 0 && average > 0) finalAvg = ((oldAvg + average) / 2).toFixed(2);
                     else if (oldAvg > 0) finalAvg = oldAvg;
-                    await queryDB("UPDATE Evaluation_Summaries SET Average_Rating = ?, Date_Uploaded = NOW() WHERE Summary_ID = ?", [finalAvg, summaryId]);
+                    await queryDB("UPDATE Evaluation_Summaries SET Average_Rating = $1, Date_Uploaded = NOW() WHERE Summary_ID = $2", [finalAvg, summaryId]);
                 } else {
-                    const insertSumm = await queryDB("INSERT INTO Evaluation_Summaries (Faculty_ID, Type_ID, School_Year, Average_Rating) VALUES (?, ?, ?, ?)", [facultyId, typeId, targetSchoolYear, average]);
-                    summaryId = insertSumm.insertId;
+                    const insertSumm = await queryDB("INSERT INTO Evaluation_Summaries (Faculty_ID, Type_ID, School_Year, Average_Rating) VALUES ($1, $2, $3, $4) RETURNING Summary_ID", [facultyId, typeId, targetSchoolYear, average]);
+                    summaryId = insertSumm[0].summary_id;
                 }
 
                 if (targetSettings.type === 'Student') {
                     for (const [gradeName, gData] of Object.entries(gradeData)) {
                         if (gData.count > 0) {
                             const gAverage = parseFloat((gData.score / gData.count).toFixed(2));
-                            const gbRows = await queryDB("SELECT ID, Average_Rating FROM Grade_Breakdowns WHERE Faculty_ID = ? AND Grade_Level = ? AND School_Year = ?", [facultyId, gradeName, targetSchoolYear]);
+                            const gbRows = await queryDB("SELECT ID, Average_Rating FROM Grade_Breakdowns WHERE Faculty_ID = $1 AND Grade_Level = $2 AND School_Year = $3", [facultyId, gradeName, targetSchoolYear]);
                             if (gbRows.length > 0) {
-                                const oldGAvg = parseFloat(gbRows[0].Average_Rating);
+                                const oldGAvg = parseFloat(gbRows[0].average_rating);
                                 const finalGAvg = ((oldGAvg + gAverage) / 2).toFixed(2);
-                                await queryDB("UPDATE Grade_Breakdowns SET Average_Rating = ? WHERE ID = ?", [finalGAvg, gbRows[0].ID]);
+                                await queryDB("UPDATE Grade_Breakdowns SET Average_Rating = $1 WHERE ID = $2", [finalGAvg, gbRows[0].id]);
                             } else {
-                                await queryDB("INSERT INTO Grade_Breakdowns (Faculty_ID, Grade_Level, Average_Rating, School_Year) VALUES (?, ?, ?, ?)", [facultyId, gradeName, gAverage, targetSchoolYear]);
+                                await queryDB("INSERT INTO Grade_Breakdowns (Faculty_ID, Grade_Level, Average_Rating, School_Year) VALUES ($1, $2, $3, $4)", [facultyId, gradeName, gAverage, targetSchoolYear]);
                             }
                         }
                     }
                 }
 
-                for (const commentText of comments) {
-                    let sentimentScore = null;
-                    if (sentiment) sentimentScore = sentiment.analyze(commentText).score;
-                    await queryDB("INSERT INTO Comments (Summary_ID, Comment_Text, Sentiment_Score) VALUES (?, ?, ?)", [summaryId, commentText, sentimentScore]);
+                if (comments.length > 0) {
+                    // One statement for all comments, since each round trip to Supabase takes time
+                    const scores = comments.map(text => sentiment ? sentiment.analyze(text).score : null);
+                    await queryDB("INSERT INTO Comments (Summary_ID, Comment_Text, Sentiment_Score) SELECT $1::int, * FROM unnest($2::text[], $3::int[])", [summaryId, comments, scores]);
                 }
                 processedCount++;
             }
         }
+        await queryDB('COMMIT');
         const uniqueTypes = [...new Set(processedTypes)].join(', ');
         res.json({ message: `Success! Tagged to ${targetSchoolYear}. Processed: ${uniqueTypes}`, processed: processedCount });
     } catch (e) {
         console.error("❌ Upload Error:", e);
+        if (client) await client.query('ROLLBACK').catch(() => {});
         res.status(500).json({ error: e.message });
+    } finally {
+        if (client) client.release();
     }
 });
 
@@ -317,12 +311,12 @@ app.post('/api/upload', upload.single('ExcelFile'), async (req, res) => {
 app.get('/api/comments', async (req, res) => {
     try {
         const sql = `
-            SELECT f.Faculty_Name as faculty_name, GROUP_CONCAT(c.Comment_Text SEPARATOR ' | ') as comments 
+            SELECT f.Faculty_Name as faculty_name, string_agg(c.Comment_Text, ' | ' ORDER BY c.Comment_ID) as comments 
             FROM Faculty f 
             JOIN Evaluation_Summaries e ON f.Faculty_ID = e.Faculty_ID 
             JOIN Comments c ON e.Summary_ID = c.Summary_ID 
             JOIN School_Years sy ON e.School_Year = sy.Year_String
-            WHERE sy.is_archived = 0
+            WHERE sy.is_archived = false
             GROUP BY f.Faculty_ID, f.Faculty_Name 
             ORDER BY f.Faculty_Name ASC
         `;
@@ -336,7 +330,7 @@ app.get('/api/user-faculty-name', async (req, res) => {
     const { email } = req.query;
     if (!email) return res.status(400).json({ error: 'Email required' });
     try {
-        const rows = await queryDB("SELECT faculty_name FROM users WHERE email = ?", [email]);
+        const rows = await queryDB("SELECT faculty_name FROM users WHERE email = $1", [email]);
         if (!rows || rows.length === 0) return res.json({ faculty_name: null });
         res.json({ faculty_name: rows[0].faculty_name || null });
     } catch (err) { res.status(500).json({ error: err.message }); }
@@ -350,15 +344,15 @@ app.get('/api/analytics-by-year/:name/:year', async (req, res) => {
             FROM Rating_History rh
             JOIN Faculty f ON rh.Faculty_ID = f.Faculty_ID
             JOIN Evaluation_Types t ON rh.Type_ID = t.Type_ID
-            WHERE f.Faculty_Name = ?
+            WHERE f.Faculty_Name = $1
             AND EXISTS (
                 SELECT 1 FROM Evaluation_Summaries es
                 JOIN School_Years sy ON es.School_Year = sy.Year_String
                 WHERE es.Faculty_ID = rh.Faculty_ID
                 AND es.Type_ID = rh.Type_ID
-                AND es.School_Year = ?
+                AND es.School_Year = $2
             )
-            ORDER BY rh.Date_Logged ASC
+            ORDER BY rh.Date_Logged ASC, rh.History_ID ASC
         `;
         const results = await queryDB(sql, [req.params.name, req.params.year]);
         res.json(results || []);
@@ -373,15 +367,15 @@ app.get('/api/analytics/:name', async (req, res) => {
             FROM Rating_History rh
             JOIN Faculty f ON rh.Faculty_ID = f.Faculty_ID
             JOIN Evaluation_Types t ON rh.Type_ID = t.Type_ID
-            WHERE f.Faculty_Name = ?
+            WHERE f.Faculty_Name = $1
             AND EXISTS (
                 SELECT 1 FROM Evaluation_Summaries es
                 JOIN School_Years sy ON es.School_Year = sy.Year_String
                 WHERE es.Faculty_ID = rh.Faculty_ID
                 AND es.Type_ID = rh.Type_ID
-                AND sy.is_archived = 0
+                AND sy.is_archived = false
             )
-            ORDER BY rh.Date_Logged ASC
+            ORDER BY rh.Date_Logged ASC, rh.History_ID ASC
         `;
         const results = await queryDB(sql, [req.params.name]);
         res.json(results || []);
@@ -397,14 +391,14 @@ app.get('/api/sentiment/:name', async (req, res) => {
             JOIN Evaluation_Summaries e ON c.Summary_ID = e.Summary_ID 
             JOIN Faculty f ON e.Faculty_ID = f.Faculty_ID 
             JOIN School_Years sy ON e.School_Year = sy.Year_String
-            WHERE f.Faculty_Name = ? AND sy.is_archived = 0
+            WHERE f.Faculty_Name = $1 AND sy.is_archived = false
         `;
         const rows = await queryDB(sql, [req.params.name]);
         let stats = { total: 0, very_positive: 0, positive: 0, neutral: 0, negative: 0, very_negative: 0 };
         if (rows && rows.length > 0) {
             stats.total = rows.length;
             rows.forEach(row => {
-                let score = row.Sentiment_Score !== null ? row.Sentiment_Score : sentiment.analyze(row.Comment_Text).score;
+                let score = row.sentiment_score !== null ? row.sentiment_score : sentiment.analyze(row.comment_text).score;
                 if (score > 3) stats.very_positive++;
                 else if (score > 0) stats.positive++;
                 else if (score === 0) stats.neutral++;
@@ -422,18 +416,24 @@ app.get('/api/sentiment/:name', async (req, res) => {
 app.post('/api/rename', async (req, res) => {
     const { oldName, newName } = req.body;
     try {
-        const oldFacRows = await queryDB("SELECT Faculty_ID FROM Faculty WHERE Faculty_Name = ?", [oldName]);
+        const oldFacRows = await queryDB("SELECT Faculty_ID FROM Faculty WHERE Faculty_Name = $1", [oldName]);
         if (oldFacRows.length === 0) return res.status(404).json({ error: "Old name not found in database." });
-        const oldId = oldFacRows[0].Faculty_ID;
-        const newFacRows = await queryDB("SELECT Faculty_ID FROM Faculty WHERE Faculty_Name = ?", [newName]);
+        const oldId = oldFacRows[0].faculty_id;
+        const newFacRows = await queryDB("SELECT Faculty_ID FROM Faculty WHERE Faculty_Name = $1", [newName]);
         if (newFacRows.length === 0) {
-            await queryDB("UPDATE Faculty SET Faculty_Name = ? WHERE Faculty_ID = ?", [newName, oldId]);
+            await queryDB("UPDATE Faculty SET Faculty_Name = $1 WHERE Faculty_ID = $2", [newName, oldId]);
             return res.json({ message: `Successfully renamed '${oldName}' to '${newName}'.` });
         } else {
-            const newId = newFacRows[0].Faculty_ID;
-            await queryDB("UPDATE Rating_History SET Faculty_ID = ? WHERE Faculty_ID = ?", [newId, oldId]);
-            await queryDB("UPDATE IGNORE Evaluation_Summaries SET Faculty_ID = ? WHERE Faculty_ID = ?", [newId, oldId]);
-            await queryDB("DELETE FROM Faculty WHERE Faculty_ID = ?", [oldId]);
+            const newId = newFacRows[0].faculty_id;
+            await queryDB("UPDATE Rating_History SET Faculty_ID = $1 WHERE Faculty_ID = $2", [newId, oldId]);
+            // Skip any summary the target already has for the same type and year
+            await queryDB(`
+                UPDATE Evaluation_Summaries o SET Faculty_ID = $1
+                WHERE o.Faculty_ID = $2 AND NOT EXISTS (
+                    SELECT 1 FROM Evaluation_Summaries n
+                    WHERE n.Faculty_ID = $3 AND n.Type_ID = o.Type_ID AND n.School_Year = o.School_Year
+                )`, [newId, oldId, newId]);
+            await queryDB("DELETE FROM Faculty WHERE Faculty_ID = $1", [oldId]);
             return res.json({ message: `Successfully merged '${oldName}' into existing '${newName}'.` });
         }
     } catch (e) { res.status(500).json({ error: "Database Error." }); }
@@ -441,13 +441,7 @@ app.post('/api/rename', async (req, res) => {
 
 app.post('/api/reset', async (req, res) => {
     try {
-        await queryDB("SET FOREIGN_KEY_CHECKS = 0");
-        const tables = ['Comments', 'Evaluation_Summaries', 'Rating_History', 'Faculty', 'Grade_Breakdowns'];
-        for (const table of tables) {
-            await queryDB(`DELETE FROM ${table}`);
-            await queryDB(`ALTER TABLE ${table} AUTO_INCREMENT = 1`);
-        }
-        await queryDB("SET FOREIGN_KEY_CHECKS = 1");
+        await queryDB("TRUNCATE Comments, Evaluation_Summaries, Rating_History, Faculty, Grade_Breakdowns RESTART IDENTITY");
         globalTeacherMap = {};
         res.json({ message: "Database Reset Successful" });
     } catch (error) { res.status(500).json({ error: error.message }); }
@@ -459,7 +453,7 @@ app.post('/api/reset', async (req, res) => {
 app.post('/api/login', async (req, res) => {
     const { email, password } = req.body;
     try {
-        const usersResult = await queryDB("SELECT * FROM users WHERE email = ? AND password = ?", [email, password]);
+        const usersResult = await queryDB("SELECT * FROM users WHERE email = $1 AND password = $2", [email, password]);
         if (usersResult.length > 0) {
             const u = usersResult[0];
             res.json({ success: true, message: 'Login successful!', user: { id: u.id, name: u.name, email: u.email, role: u.role } });
@@ -470,9 +464,9 @@ app.post('/api/login', async (req, res) => {
 app.post('/api/signup', async (req, res) => {
     const { name, email, password, role, faculty_name } = req.body;
     try {
-        const existing = await queryDB("SELECT * FROM users WHERE email = ?", [email]);
+        const existing = await queryDB("SELECT * FROM users WHERE email = $1", [email]);
         if (existing.length > 0) return res.status(400).json({ error: 'Email already registered.' });
-        await queryDB("INSERT INTO users (name, email, password, role, faculty_name) VALUES (?, ?, ?, ?, ?)", [name, email, password, role || 'teacher', faculty_name || null]);
+        await queryDB("INSERT INTO users (name, email, password, role, faculty_name) VALUES ($1, $2, $3, $4, $5)", [name, email, password, role || 'teacher', faculty_name || null]);
         res.json({ success: true, message: 'Account created successfully!' });
     } catch (err) { res.status(500).json({ error: 'Database error.' }); }
 });
@@ -482,9 +476,9 @@ app.post('/api/signup', async (req, res) => {
 app.post('/api/change-password', async (req, res) => {
     const { email, currentPassword, newPassword } = req.body;
     try {
-        const users = await queryDB("SELECT * FROM users WHERE email = ? AND password = ?", [email, currentPassword]);
+        const users = await queryDB("SELECT * FROM users WHERE email = $1 AND password = $2", [email, currentPassword]);
         if (users.length === 0) return res.status(401).json({ error: "Incorrect current password." });
-        await queryDB("UPDATE users SET password = ? WHERE email = ?", [newPassword, email]);
+        await queryDB("UPDATE users SET password = $1 WHERE email = $2", [newPassword, email]);
         res.json({ success: true, message: "Password updated successfully!" });
     } catch (err) { res.status(500).json({ error: "Database error." }); }
 });
@@ -495,7 +489,7 @@ app.get('/api/users', async (req, res) => {
 });
 
 app.delete('/api/users/:id', async (req, res) => {
-    try { await queryDB("DELETE FROM users WHERE id = ?", [req.params.id]); res.json({ success: true }); }
+    try { await queryDB("DELETE FROM users WHERE id = $1", [req.params.id]); res.json({ success: true }); }
     catch (err) { res.status(500).json({ error: 'Database error.' }); }
 });
 
@@ -506,7 +500,7 @@ app.delete('/api/users/:id', async (req, res) => {
 // Active years only (for upload dropdowns)
 app.get('/api/school-years', async (req, res) => {
     try {
-        const years = await queryDB("SELECT Year_String FROM School_Years WHERE is_archived = 0 ORDER BY Year_String DESC");
+        const years = await queryDB('SELECT Year_String AS "Year_String" FROM School_Years WHERE is_archived = false ORDER BY Year_String DESC');
         res.json(years);
     } catch (err) { res.status(500).json({ error: 'Database error.' }); }
 });
@@ -514,7 +508,7 @@ app.get('/api/school-years', async (req, res) => {
 // All years including archived (for Archive page)
 app.get('/api/school-years/all', async (req, res) => {
     try {
-        const years = await queryDB("SELECT Year_String, is_archived FROM School_Years ORDER BY Year_String DESC");
+        const years = await queryDB('SELECT Year_String AS "Year_String", is_archived FROM School_Years ORDER BY Year_String DESC');
         res.json(years);
     } catch (err) { res.status(500).json({ error: 'Database error.' }); }
 });
@@ -524,10 +518,10 @@ app.post('/api/school-years', async (req, res) => {
     const { year } = req.body;
     if (!year) return res.status(400).json({ error: "Year is required" });
     try {
-        await queryDB("INSERT INTO School_Years (Year_String) VALUES (?)", [year]);
+        await queryDB("INSERT INTO School_Years (Year_String) VALUES ($1)", [year]);
         res.json({ success: true, message: "School Year added successfully!" });
     } catch (err) {
-        if (err.code === 'ER_DUP_ENTRY') return res.status(400).json({ error: "School Year already exists." });
+        if (err.code === '23505') return res.status(400).json({ error: "School Year already exists." });
         res.status(500).json({ error: 'Database error.' });
     }
 });
@@ -541,7 +535,7 @@ app.post('/api/school-years/delete/:year', async (req, res) => {
         // School_Years → Evaluation_Summaries → Comments
         // School_Years → Rating_History
         // School_Years → Grade_Breakdowns
-        await queryDB("DELETE FROM School_Years WHERE Year_String = ?", [year]);
+        await queryDB("DELETE FROM School_Years WHERE Year_String = $1", [year]);
 
         // Clean up Faculty members that have no remaining evaluation data
         await queryDB(`
@@ -564,7 +558,7 @@ app.post('/api/school-years/delete/:year', async (req, res) => {
 // Archive a school year
 app.post('/api/school-years/archive/:year', async (req, res) => {
     try {
-        await queryDB("UPDATE School_Years SET is_archived = 1 WHERE Year_String = ?", [req.params.year]);
+        await queryDB("UPDATE School_Years SET is_archived = true WHERE Year_String = $1", [req.params.year]);
         res.json({ success: true, message: `"${req.params.year}" has been archived successfully.` });
     } catch (err) { res.status(500).json({ error: 'Database error.' }); }
 });
@@ -572,7 +566,7 @@ app.post('/api/school-years/archive/:year', async (req, res) => {
 // Restore a school year
 app.post('/api/school-years/restore/:year', async (req, res) => {
     try {
-        await queryDB("UPDATE School_Years SET is_archived = 0 WHERE Year_String = ?", [req.params.year]);
+        await queryDB("UPDATE School_Years SET is_archived = false WHERE Year_String = $1", [req.params.year]);
         res.json({ success: true, message: `"${req.params.year}" has been restored successfully.` });
     } catch (err) { res.status(500).json({ error: 'Database error.' }); }
 });
@@ -580,11 +574,11 @@ app.post('/api/school-years/restore/:year', async (req, res) => {
 app.get('/api/import-history', async (req, res) => {
     try {
         res.json(await queryDB(`
-            SELECT DATE_FORMAT(rh.Date_Logged, '%b %e, %Y %l:%i %p') AS logged, rh.School_Year AS school_year,
-                   t.Type_Name AS type, COUNT(*) AS faculty
+            SELECT to_char(rh.Date_Logged AT TIME ZONE $1, 'Mon FMDD, YYYY FMHH12:MI AM') AS logged, rh.School_Year AS school_year,
+                   t.Type_Name AS type, COUNT(*)::int AS faculty
             FROM Rating_History rh JOIN Evaluation_Types t ON rh.Type_ID = t.Type_ID
             GROUP BY logged, rh.School_Year, t.Type_Name
-            ORDER BY MAX(rh.Date_Logged) DESC LIMIT 8`));
+            ORDER BY MAX(rh.Date_Logged) DESC LIMIT 8`, [Intl.DateTimeFormat().resolvedOptions().timeZone]));
     } catch (err) { res.status(500).json({ error: 'Database error.' }); }
 });
 
