@@ -69,6 +69,7 @@
         .btn-confirm-archive { background: #ff6f00; color: white; }
         .btn-confirm-restore { background: #2e7d32; color: white; }
     </style>
+<link rel="stylesheet" href="Asset/CSS/theme.css">
 </head>
 <body>
 
@@ -86,25 +87,7 @@
         </div>
     </div>
 
-    <header>
-        <div class="brand">
-            <img class="gfislogosummary" src="Asset/JPG/gfislogo.png" alt="logo">
-            <h1>Faculty Evaluation Portal</h1>
-        </div>
-        <nav>
-            <a href="summary.html">Summary</a>
-            <a href="Comments.html">Comments</a>
-            <a href="upload.html">Upload</a>
-            <a href="Analytics.html">Analytics</a>
-            <a href="users.html">Manage Users</a>
-            <a href="archive.html" class="active">Archive</a>
-        </nav>
-        <div style="display:flex; align-items:center; gap:10px;">
-            <div class="card-avatar" style="width:35px; height:35px; font-size:14px; background-color:#3f0d12; color:white;">SE</div>
-            <a href="password.html" style="font-size:20px; text-decoration:none;" title="Change Password">⚙️</a>
-            <button class="logout-btn" onclick="logoutUser()">Logout</button>
-        </div>
-    </header>
+    <header></header>
 
     <div class="main-content">
 
@@ -244,5 +227,7 @@
 
         loadYears();
     </script>
+<script src="Asset/JS/header.js"></script>
+<script src="Asset/JS/archive-ui.js"></script>
 </body>
 </html>

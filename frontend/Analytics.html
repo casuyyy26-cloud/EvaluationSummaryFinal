@@ -66,6 +66,7 @@
 
         option.divider { color: #aaa; font-style: italic; }
     </style>
+<link rel="stylesheet" href="Asset/CSS/theme.css">
 </head>
 <body>
 
@@ -74,26 +75,7 @@
         <div class="loading-text">Loading data…</div>
     </div>
 
-    <header>
-        <div class="brand">
-            <img class="gfislogosummary" src="Asset/JPG/gfislogo.png" alt="logo">
-            <h1>Faculty Evaluation Portal</h1>
-        </div>
-        <nav id="mainNav">
-            <a href="summary.html">Summary</a>
-            <a href="Comments.html">Comments</a>
-            <!-- Admin-only links — hidden for teachers via JS -->
-            <a href="upload.html" class="admin-only">Upload</a>
-            <a href="Analytics.html" class="active">Analytics</a>
-            <a href="users.html" class="admin-only">Manage Users</a>
-            <a href="archive.html" class="admin-only">Archive</a>
-        </nav>
-        <div style="display:flex; align-items:center; gap:10px;">
-            <div class="card-avatar" style="width:35px; height:35px; font-size:14px; background-color:#3f0d12; color:white;">SE</div>
-            <a href="password.html" style="font-size:20px; text-decoration:none;" title="Change Password">⚙️</a>
-            <button class="logout-btn" onclick="logoutUser()">Logout</button>
-        </div>
-    </header>
+    <header></header>
 
     <div class="main-content">
 
@@ -148,10 +130,10 @@
         const isAdmin = role.toLowerCase() === 'admin';
 
         const TYPE_COLORS = {
-            'Student':   { bg: 'rgba(128,0,0,0.78)',    border: '#800000' },
-            'Peer':      { bg: 'rgba(26,107,60,0.78)',  border: '#1a6b3c' },
-            'Head':      { bg: 'rgba(26,58,107,0.78)',  border: '#1a3a6b' },
-            'Principal': { bg: 'rgba(107,26,107,0.78)', border: '#6b1a6b' }
+            'Student': { bg: '#38bdf8', border: '#38bdf8' },
+            'Peer': { bg: '#12ad7d', border: '#12ad7d' },
+            'Head': { bg: '#5a5cf0', border: '#5a5cf0' },
+            'Principal': { bg: '#8b5cf6', border: '#8b5cf6' }
         };
 
         // ─── INIT ─────────────────────────────────────────────
@@ -478,5 +460,7 @@
 
         init();
     </script>
+<script src="Asset/JS/header.js"></script>
+<script src="Asset/JS/analytics-ui.js"></script>
 </body>
 </html>

@@ -1,153 +1,167 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Faculty Comments</title>
-    <link rel="stylesheet" href="Asset/CSS/styles.css">
-    
-    <script>
-        const role = localStorage.getItem('userRole');
-        if (!role) window.location.href = 'index.html';
-
-        function logoutUser() {
-            localStorage.clear();
-            window.location.href = 'index.html';
-        }
-
-        document.addEventListener("DOMContentLoaded", () => {
-            if (role.toLowerCase() !== 'admin') {
-                document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'none');
-            }
-        });
-    </script>
-
-    <style>
-        body { background-color: #f0f4f0; font-family: 'Arial', sans-serif; margin: 0; }
-        header { display: flex; justify-content: space-between; align-items: center; padding: 15px 40px; background-color: #fff; border-bottom: 1px solid #ddd; }
-        .brand { display: flex; align-items: center; gap: 15px; }
-        .gfislogosummary { height: 50px; }
-        nav { display: flex; align-items: center; }
-        nav a { margin: 0 15px; text-decoration: none; color: #333; font-weight: bold; }
-        nav a.active { color: #800000; border-bottom: 2px solid #800000; }
-        .logout-btn { background: #3f0d12; color: white; padding: 8px 20px; text-decoration: none; border-radius: 5px; cursor: pointer; border: none; font-size: 16px;}
-        .card-avatar { display: flex; align-items: center; justify-content: center; font-weight: bold; border-radius: 50%; }
-
-        .container { max-width: 900px; margin: 40px auto; padding: 0 20px; }
-        .page-title { text-align: center; color: #333; margin-bottom: 30px; font-weight: 700; font-size: 24px; }
-
-        .comment-card { background: #ffffff; border-radius: 12px; margin-bottom: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border-left: 5px solid #800000; cursor: pointer; transition: all 0.3s ease; }
-        .comment-card:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
-        
-        .card-header { padding: 20px 25px 10px; display: flex; justify-content: space-between; align-items: center; }
-        .teacher-name { font-size: 18px; font-weight: 700; color: #2c3e50; }
-        .department-badge { background: #e8f5e9; color: #2e7d32; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; text-transform: uppercase; }
-
-        .comments-body { padding: 0 25px 25px; transition: max-height 0.4s ease-in-out; }
-        .comments-body.collapsed { max-height: auto; overflow: hidden; }
-        .comments-body.collapsed .single-comment:not(:first-child) { display: none; }
-        .comments-body.expanded { max-height: 400px; overflow-y: auto; padding-right: 15px; }
-
-        .single-comment { padding: 12px 0; border-bottom: 1px solid #eee; color: #555; font-size: 15px; line-height: 1.5; }
-        .single-comment:last-child { border-bottom: none; }
-        .single-comment::before { content: "💬 "; margin-right: 8px; font-size: 14px; }
-
-        .more-badge { background: #f8f9fa; color: #800000; text-align: center; padding: 8px; font-size: 13px; font-weight: bold; border-top: 1px dashed #ddd; display: block; }
-        .comment-card.active .more-badge { display: none; }
-        .more-badge.hidden { display: none; }
-        .loading { text-align: center; color: #888; margin-top: 50px; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Faculty Comments</title>
+<script>
+const role = localStorage.getItem('userRole');
+if (!role) window.location.href = 'index.html';
+function logoutUser() { localStorage.clear(); window.location.href = 'index.html'; }
+</script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+:root{--ink:#111a33;--mute:#5b6784;--line:#dfe3ee;--maroon:#7c1626;--ease:cubic-bezier(.22,1,.36,1)}
+body{margin:0;background:#f7f8fb;color:var(--ink);font-family:Inter,Arial,sans-serif}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:18px 5%;background:linear-gradient(100deg,#123a48,#111a2e 30%,#161a30 70%,#5c1a2a);color:#fff}
+.brand,.user,.head{display:flex;align-items:center;gap:12px}.brand img{height:50px}h1{font-size:22px;margin:0}
+nav{display:flex;flex-wrap:wrap;gap:4px;background:#ffffff12;padding:6px;border-radius:12px}
+nav a{color:#c5cbdc;text-decoration:none;padding:9px 14px;border-radius:8px;transition:background .25s}
+nav a:hover{background:#ffffff18}nav a.active{background:var(--maroon);color:#fff}
+.user button{background:var(--maroon);color:#fff;border:0;border-radius:8px;padding:9px 16px}.user a{text-decoration:none}
+main{padding:32px 5%}
+.head{flex-wrap:wrap;justify-content:flex-end}.head div{margin-right:auto}h2{margin:0}h3{margin:0 0 14px;font-size:18px}small{color:var(--mute)}
+.control{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+#export{color:var(--maroon);border-color:var(--maroon)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:24px}
+.two.main{grid-template-columns:minmax(260px,1fr) 2.7fr;align-items:start}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;min-width:0}
+.sent{display:flex;align-items:center;gap:28px;flex-wrap:wrap;line-height:2}
+.donut{width:150px;height:150px;border-radius:50%;display:grid;place-items:center}
+.donut b{width:112px;height:112px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:28px}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:4px 12px;margin:6px 6px 0 0;font-size:13px;background:#fff}
+.Positive{background:#e7f8ef;color:#137a4b}.Constructive{background:#fff3dc;color:#a35f00}.Neutral{background:#eef0f5;color:#4c5670}
+button.chip.on{background:var(--ink);color:#fff}
+.person{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-left:4px solid transparent;border-bottom:1px solid var(--line);padding:14px 8px;transition:background .25s,border-color .25s}
+.person:hover,.person.on{background:#eef3ff}.person.on{border-left-color:#3457e0}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;flex:none}
+.person span:nth-child(2){flex:1;min-width:0}.person small{display:block}
+.meter{width:60px;height:8px;background:#e8ebf2;border-radius:5px;overflow:hidden}.meter i{display:block;height:100%;background:#12ad7d}
+.remark{border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin-top:12px;background:#fafbfd;animation:rise .45s var(--ease) both}
+.remark p{margin:6px 0;line-height:1.5;overflow-wrap:anywhere}
+:focus-visible{outline:2px solid #4b3fd6;outline-offset:2px}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+@media(max-width:850px){.two,.two.main{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
+<header></header>
+<main>
+  <div class="head">
+    <div><h2>Qualitative Remarks &amp; Sentiment</h2><small id="count">Loading...</small></div>
+    <input class="control" id="search" placeholder="Search remarks" aria-label="Search remarks">
+    <button class="control" id="export">Export remarks</button>
+  </div>
+  <div class="two">
+    <section class="panel"><h3>Sentiment breakdown</h3><div class="sent" id="sentiment"></div></section>
+    <section class="panel"><h3>Top mentioned themes</h3><div id="themes"></div></section>
+  </div>
+  <div class="two main">
+    <section class="panel"><h3>Faculty list</h3><div id="faculty"></div></section>
+    <section class="panel"><h3 id="title">Student remarks</h3><div id="filters"></div><div id="remarks"></div></section>
+  </div>
+</main>
+<script>
+if ((role || '').toLowerCase() !== 'admin') document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'none');
 
-    <header>
-        <div class="brand">
-            <img class="gfislogosummary" src="Asset/JPG/gfislogo.png" alt="logo">
-            <h1>Faculty Evaluation Portal</h1>
-        </div>
-        <nav id="mainNav">
-            <a href="summary.html">Summary</a>
-            <a href="Comments.html" class="active">Comments</a>
-            <a href="upload.html" class="admin-only">Upload</a>
-            <a href="Analytics.html" class="admin-only">Analytics</a>
-            <a href="users.html" class="admin-only">Manage Users</a>
-            <a href="archive.html" class="admin-only">Archive</a>
-        </nav>
-        <div style="display:flex; align-items:center; gap:10px;">
-            <div class="card-avatar" style="width:35px; height:35px; font-size:14px; background-color:#3f0d12; color:white;">SE</div>
-            <a href="password.html" style="font-size:20px; text-decoration:none;" title="Change Password">⚙️</a>
-            <button class="logout-btn" onclick="logoutUser()">Logout</button>
-        </div>
-    </header>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const COLORS = ['#3b7df0','#8a4cf0','#12a9cf','#5f6f8c','#12ad7d'];
+const TYPES = ['Positive','Neutral','Constructive'];
+// Simple keyword tagging (English and Filipino). Edit these lists to tune it.
+const GOOD = /\b(good|great|best|amazing|excellent|nice|fun|creative|clear|kind|helpful|enjoy\w*|love\w*|magaling|mabait|masaya|saya|galing|okay)\b/i;
+const BAD = /\b(bad|boring|late|confusing|unclear|sometimes|improve|should|need\w*|too fast|not\s+\w+|hindi|masungit|mabilis)\b/i;
+const THEMES = {
+  'Engaging teaching': /engag|fun|enjoy|creative|masaya|saya/i,
+  'Clear explanations': /clear|explain|understand|naiintindihan/i,
+  'Interactive games': /game/i,
+  'Strict but fair': /strict|disciplin/i,
+  'Time management': /\btime\b|late|extend|pacing|mabilis/i
+};
+let people = [], selected = 0, filter = 'All';
 
-    <main class="container">
-        <h2 class="page-title">📢 Student Remarks</h2>
-        <div id="commentsFeed">
-            <p class="loading">Loading feed...</p>
-        </div>
-    </main>
+const toneOf = t => BAD.test(t) ? 'Constructive' : GOOD.test(t) ? 'Positive' : 'Neutral';
+const themesOf = t => Object.keys(THEMES).filter(k => THEMES[k].test(t));
+const tally = (list, type) => list.filter(c => c.tone === type).length;
+const pct = (n, total) => total ? Math.round(n / total * 100) : 0;
 
-    <script>
-        async function loadComments() {
-            try {
-                const response = await fetch('http://localhost:3000/api/comments');
-                if (!response.ok) throw new Error("Server Error");
-                
-                const data = await response.json();
-                const feed = document.getElementById('commentsFeed');
-                feed.innerHTML = ''; 
+function drawOverview() {
+  const all = people.flatMap(p => p.comments), n = all.length;
+  $('count').textContent = `${n} student comments, tagged by keyword`;
+  const a = pct(tally(all, 'Positive'), n), b = a + pct(tally(all, 'Neutral'), n);
+  const ring = n ? `conic-gradient(#12ad7d 0 ${a}%,#6b7690 0 ${b}%,#f5a20b 0)` : '#e8ebf2';
+  $('sentiment').innerHTML = `<div class="donut" style="background:${ring}"><b>${n}</b></div><div>${TYPES.map(t =>
+    `<span class="chip ${t}">${pct(tally(all, t), n)}% ${t} (${tally(all, t)})</span><br>`).join('')}</div>`;
+  $('themes').innerHTML = Object.keys(THEMES).map(k => [k, all.filter(c => c.themes.includes(k)).length])
+    .filter(x => x[1]).sort((x, y) => y[1] - x[1])
+    .map(([k, v]) => `<span class="chip">${k} <b>${v}</b></span>`).join('') || '<small>No themes found yet.</small>';
+}
 
-                if (!data || data.length === 0) {
-                    feed.innerHTML = '<p style="text-align:center;">No comments found.</p>';
-                    return;
-                }
+function drawList() {
+  $('faculty').innerHTML = people.map((p, i) => {
+    const n = p.comments.length, good = pct(tally(p.comments, 'Positive'), n);
+    return `<button class="person ${i === selected ? 'on' : ''}" data-i="${i}">
+      <span class="av" style="background:${COLORS[i % 5]}">${esc(p.name.split(' ').map(w => w[0]).join('').slice(0, 2))}</span>
+      <span>${esc(p.name)}<small>${n ? `${n} remarks, ${good}% positive` : 'Pending'}</small></span>
+      <span class="meter"><i style="width:${good}%"></i></span></button>`;
+  }).join('') || '<small>No faculty found.</small>';
+}
 
-                data.forEach((teacher, index) => {
-                    let commentsArray = [];
-                    if (teacher.comments) {
-                        commentsArray = teacher.comments.split('|').map(s => s.trim()).filter(s => s.length > 0);
-                    }
-                    if (commentsArray.length === 0) return;
+function drawRemarks() {
+  const p = people[selected];
+  if (!p) { $('remarks').innerHTML = '<p>No comments found.</p>'; return; }
+  $('title').textContent = `${p.name}: student remarks`;
+  $('filters').innerHTML = ['All', ...TYPES].map(t =>
+    `<button class="chip ${t === filter ? 'on' : t}" data-t="${t}">${t} (${t === 'All' ? p.comments.length : tally(p.comments, t)})</button>`).join('');
+  const q = $('search').value.toLowerCase(), groups = new Map();
+  p.comments.filter(c => (filter === 'All' || c.tone === filter) && c.text.toLowerCase().includes(q))
+    .forEach(c => {
+      const key = c.text.toLowerCase();
+      if (!groups.has(key)) groups.set(key, { ...c, times: 0 });
+      groups.get(key).times++;
+    });
+  $('remarks').innerHTML = [...groups.values()].map((c, i) =>
+    `<div class="remark" style="animation-delay:${Math.min(i, 10) * 45}ms"><small>Student reviewer</small><p>${esc(c.text)}</p>
+    <span class="chip ${c.tone}">${c.tone}</span>${c.times > 1 ? `<span class="chip">Said ${c.times} times</span>` : ''}${c.themes.map(t => `<span class="chip">${t}</span>`).join('')}</div>`
+  ).join('') || '<p>No remarks match.</p>';
+}
 
-                    let commentsHTML = commentsArray.map(c => `<div class="single-comment">${c}</div>`).join('');
-                    const count = commentsArray.length;
-                    const hasMore = count > 1;
-                    const badgeHTML = hasMore ? `<div class="more-badge">Click to view +${count - 1} more comments...</div>` : `<div class="more-badge hidden"></div>`;
+$('faculty').onclick = e => {
+  const b = e.target.closest('[data-i]');
+  if (b) { selected = +b.dataset.i; filter = 'All'; drawList(); drawRemarks(); }
+};
+$('filters').onclick = e => { if (e.target.dataset.t) { filter = e.target.dataset.t; drawRemarks(); } };
+$('search').oninput = drawRemarks;
+$('export').onclick = () => {
+  const cell = v => { v = String(v); if (/^[=+\-@]/.test(v)) v = "'" + v; return `"${v.replace(/"/g, '""')}"`; };
+  const rows = [['Faculty', 'Department', 'Tag', 'Remark'], ...people.flatMap(p => p.comments.map(c => [p.name, p.department, c.tone, c.text]))];
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\n')], { type: 'text/csv' }));
+  a.download = 'faculty-remarks.csv';
+  a.click();
+};
 
-                    const card = document.createElement('div');
-                    card.className = 'comment-card';
-                    card.innerHTML = `
-                        <div class="card-header">
-                            <span class="teacher-name">${teacher.faculty_name}</span>
-                            <span class="department-badge">${teacher.department || 'General'}</span>
-                        </div>
-                        <div class="comments-body collapsed" id="body-${index}">
-                            ${commentsHTML}
-                        </div>
-                        ${badgeHTML}
-                    `;
-
-                    card.addEventListener('click', function() {
-                        const body = this.querySelector('.comments-body');
-                        this.classList.toggle('active');
-                        if (this.classList.contains('active')) {
-                            body.classList.remove('collapsed');
-                            body.classList.add('expanded');
-                        } else {
-                            body.classList.remove('expanded');
-                            body.classList.add('collapsed');
-                            body.scrollTop = 0;
-                        }
-                    });
-                    feed.appendChild(card);
-                });
-
-            } catch (error) {
-                console.error(error);
-                document.getElementById('commentsFeed').innerHTML = '<p style="text-align:center; color:red;">Server connection failed. Ensure backend is running.</p>';
-            }
-        }
-        loadComments();
-    </script>
+async function loadComments() {
+  try {
+    const res = await fetch('http://localhost:3000/api/comments');
+    if (!res.ok) throw new Error('Server Error');
+    people = (await res.json() || []).map(t => ({
+      name: String(t.faculty_name),
+      department: t.department || 'General',
+      comments: (t.comments || '').split('|').map(s => s.trim()).filter(Boolean)
+        .map(text => ({ text, tone: toneOf(text), themes: themesOf(text) }))
+    }));
+    drawOverview(); drawList(); drawRemarks();
+  } catch (e) {
+    console.error(e);
+    $('count').textContent = '';
+    $('remarks').innerHTML = '<p style="color:#b00020">Server connection failed. Check that the backend is running.</p>';
+  }
+}
+loadComments();
+</script>
+<script src="Asset/JS/header.js"></script>
 </body>
 </html>

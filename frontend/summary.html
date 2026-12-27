@@ -1,368 +1,268 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Evaluation Summary</title>
-    <link rel="stylesheet" href="Asset/CSS/styles.css">
-    
-    <script>
-        const role = localStorage.getItem('userRole');
-        if (!role) window.location.href = 'index.html';
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evaluation Summary</title>
+<link rel="stylesheet" href="Asset/CSS/styles.css">
+<script>
+const role = localStorage.getItem('userRole');
+if (!role) window.location.href = 'index.html';
+function logoutUser() { localStorage.clear(); window.location.href = 'index.html'; }
+document.addEventListener("DOMContentLoaded", () => {
+  if ((role || '').toLowerCase() !== 'admin') document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'none');
+});
+</script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+body{margin:0}header,.brand,.user{display:flex;align-items:center;gap:12px}header{justify-content:space-between}
+.gfislogosummary{height:50px}nav a{text-decoration:none}
+.logout-btn{background:#7c1626;color:#fff;border:0;border-radius:8px;padding:9px 18px;cursor:pointer}
+.filter-bar{display:flex;align-items:center;justify-content:flex-end}.filter-title{margin:0 auto 0 0}
+.card-grid{display:grid}.card-avatar{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold}
+.modal-overlay,.print-overlay{display:none;position:fixed;inset:0;background:#0009;justify-content:center;z-index:1000}
+.modal-overlay{align-items:center}
+.modal-content{background:#fff;width:min(400px,85vw);padding:30px;border-radius:15px;text-align:center;position:relative;max-height:80vh;overflow-y:auto}
+.modal-close{position:absolute;top:12px;right:18px;font-size:24px;cursor:pointer}
+.sentiment-bar-container{display:flex;align-items:center;margin-bottom:10px;font-size:14px}.s-label{width:100px;text-align:left}
+.s-bar-bg{flex:1;height:10px;background:#eee;border-radius:5px;margin:0 10px;overflow:hidden}.s-bar-bg div{height:100%;width:0;transition:width .6s ease}
+table{width:100%;border-collapse:collapse}.grade-table th{background:#7c1626;color:#fff;padding:8px}.grade-table td{padding:10px;border-bottom:1px solid #ddd}
+.print-overlay{align-items:flex-start;overflow-y:auto;padding:40px 0}
+.paper-document{background:#fff;width:210mm;min-height:297mm;padding:20mm;position:relative}
+.doc-header{display:flex;align-items:center;gap:20px;border-bottom:2px solid #333;padding-bottom:20px;font-size:24px;font-weight:bold}.doc-header img{height:80px}
+.summary-table th,.summary-table td{border:1px solid #333;padding:10px;text-align:center}
+.modal-actions{position:absolute;top:10px;right:10px}
+@media print{body *{visibility:hidden}.print-overlay,.print-overlay *{visibility:visible}.print-overlay{position:absolute;background:#fff;padding:0}.modal-actions{display:none}.paper-document{width:100%}}
+:root{--ink:#111a33;--mute:#5b6784;--line:#dfe3ee;--maroon:#7c1626;--ease:cubic-bezier(.22,1,.36,1)}
+body{background:#f7f8fb;font-family:Inter,Arial,sans-serif;color:var(--ink)}
+button,select,input{font-family:inherit}
+header{background:linear-gradient(100deg,#123a48,#111a2e 30%,#161a30 70%,#5c1a2a);border:0;padding:18px 5%;flex-wrap:wrap;gap:12px;color:#fff}
+header h1{font-size:22px;margin:0}
+header nav{display:flex;flex-wrap:wrap;gap:4px;background:#ffffff12;padding:6px;border-radius:12px}
+header nav a{color:#c5cbdc;margin:0;padding:9px 14px;border-radius:8px;font-weight:500;transition:background .25s,color .25s}
+header nav a:hover{background:#ffffff18;color:#fff}
+header nav a.active{background:var(--maroon);color:#fff;border:0}
+.filter-bar{background:none;border:0;padding:32px 5% 0;flex-wrap:wrap;gap:10px}
+.filter-title{color:var(--ink)}
+.filter-select,.tool{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:14px;cursor:pointer;color:var(--ink);transition:border-color .2s,transform .2s var(--ease)}
+.tool:hover{border-color:var(--maroon);transform:translateY(-1px)}
+.tool.primary{background:var(--maroon);color:#fff}
+.print-fab{display:none}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px;padding:24px 5% 0}
+.stat,.summary-card{background:#fff;border:1px solid var(--line);border-radius:14px}
+.stat{padding:22px}.stat span{color:var(--mute);font-size:14px}.stat b{display:block;font-size:26px;margin-top:8px}
+.card-grid{padding:24px 5%;max-width:none;gap:24px;grid-template-columns:repeat(auto-fill,minmax(min(360px,100%),1fr))}
+.card-grid.list{grid-template-columns:1fr}
+.summary-card{padding:0;gap:0;overflow:hidden;cursor:default;animation:rise .55s var(--ease) both;transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
+.summary-card:hover{transform:translateY(-4px);box-shadow:0 14px 30px #111a3314;border-color:#c6cce0}
+.top{display:flex;align-items:center;gap:14px;padding:24px 24px 12px}
+.top h3{margin:0;font-size:18px}.top small{color:var(--mute)}
+.top .card-avatar{width:50px;height:50px;font-size:18px;color:#fff;flex:none}
+.score{margin-left:auto;font-size:28px;font-weight:700}.score small{font-size:15px;font-weight:400}
+.link{background:none;border:0;padding:0;color:#4b3fd6;cursor:pointer;font-size:13px}
+.badge{background:#e7f8ef;color:#137a4b;border-radius:20px;padding:2px 8px;font-size:12px;margin-left:6px}
+.rows{padding:4px 24px 20px}.note{font-size:12px;color:var(--mute);text-align:right;margin:0 48px 6px 0}
+.row{display:grid;grid-template-columns:70px 1fr 48px;align-items:center;gap:10px;margin-top:12px;font-size:14px}
+.track{position:relative;height:16px;background:#e8ebf2;border-radius:9px}
+.track i{display:block;height:100%;border-radius:9px;transform-origin:left;animation:grow .9s .15s var(--ease) both}
+.track.mark::after{content:'';position:absolute;left:90%;top:-5px;bottom:-5px;border-left:1px dashed #8d97b5}
+.pending{font-size:11px;color:var(--mute);padding-left:10px;line-height:16px}
+.foot{display:flex;justify-content:space-between;padding:14px 24px;border-top:1px solid var(--line);background:#fafbfd}
+.foot .link{color:var(--ink);font-size:14px}
+#pager{display:flex;justify-content:center;gap:6px;padding-bottom:32px}
+#pager .on{background:var(--maroon);color:#fff}
+.modal-overlay[style*="flex"]{animation:fade .25s both}
+.modal-overlay[style*="flex"] .modal-content{animation:rise .4s var(--ease) both}
+:focus-visible{outline:2px solid #4b3fd6;outline-offset:2px}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes fade{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{.stats,#pager{display:none}}
 
-        function logoutUser() {
-            localStorage.clear();
-            window.location.href = 'index.html';
-        }
-
-        document.addEventListener("DOMContentLoaded", () => {
-            if (role.toLowerCase() !== 'admin') {
-                document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'none');
-            }
-        });
-    </script>
-
-    <style>
-        body { background-color: #f0f4f0; font-family: 'Arial', sans-serif; margin: 0; }
-        header { display: flex; justify-content: space-between; align-items: center; padding: 15px 40px; background-color: #fff; border-bottom: 1px solid #ddd; }
-        .brand { display: flex; align-items: center; gap: 15px; }
-        .gfislogosummary { height: 50px; }
-        nav a { margin: 0 15px; text-decoration: none; color: #333; font-weight: bold; }
-        nav a.active { color: #800000; border-bottom: 2px solid #800000; }
-        .logout-btn { background: #3f0d12; color: white; padding: 8px 20px; text-decoration: none; border-radius: 5px; cursor: pointer; border: none; font-size: 16px; }
-
-        .filter-bar { display: flex; gap: 15px; padding: 20px 60px; background: #f9f9f9; align-items: center; justify-content: flex-end; border-bottom: 1px solid #e0e0e0; }
-        .filter-title { margin-right: auto; font-size: 24px; font-weight: bold; }
-        .filter-select { padding: 8px 12px; border: 1px solid #ccc; border-radius: 5px; background: #eee; }
-
-        .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 30px; padding: 40px 60px; max-width: 1400px; margin: 0 auto; }
-        .summary-card { background: white; border-radius: 12px; padding: 25px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); border: 1px solid #e0e0e0; display: flex; flex-direction: column; gap: 15px; cursor: pointer; transition: transform 0.2s; }
-        .summary-card:hover { transform: translateY(-5px); border-color: #800000; }
-
-        .card-header { display: flex; align-items: center; gap: 15px; margin-bottom: 10px; }
-        .card-avatar { width: 60px; height: 60px; border-radius: 50%; background-color: #e3f2fd; color: #1565c0; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold; }
-        .card-info h3 { margin: 0; font-size: 18px; color: #333; }
-        .card-info p { margin: 5px 0 0; font-size: 13px; color: #666; }
-        
-        .rating-box { border: 1px solid #333; border-radius: 8px; padding: 15px; background: #fff; }
-        .rating-text { font-weight: bold; font-size: 14px; margin-bottom: 10px; display: block; }
-        .progress-container { margin-bottom: 12px; }
-        .progress-label { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px; }
-        
-        .drill-down-row { padding: 5px; border-radius: 5px; transition: background 0.2s; }
-        .drill-down-row:hover { background-color: #e8f5e9; }
-        .drill-down-text { color:#1565c0; font-weight:bold; cursor:pointer; }
-        .drill-down-text:hover { text-decoration:underline; }
-
-        .gradient-bar { height: 12px; width: 100%; border-radius: 10px; position: relative; background: linear-gradient(90deg, #F44336 0%, #FFEB3B 50%, #4CAF50 100%); }
-        .marker { position: absolute; top: -4px; width: 4px; height: 20px; background-color: black; border-radius: 2px; transition: left 0.5s ease; }
-
-        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 2000; justify-content: center; align-items: center; }
-        .modal-content { background: white; width: 400px; padding: 30px; border-radius: 15px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.2); position: relative; max-height: 80vh; overflow-y: auto;}
-        .modal-close { position: absolute; top: 15px; right: 20px; font-size: 24px; cursor: pointer; color: #666; }
-        
-        .sentiment-bar-container { display: flex; align-items: center; margin-bottom: 10px; }
-        .s-label { width: 100px; text-align: left; font-size: 14px; font-weight: bold; }
-        .s-bar-bg { flex-grow: 1; height: 10px; background: #eee; border-radius: 5px; margin: 0 10px; overflow: hidden;}
-        .s-bar-fill { height: 100%; border-radius: 5px; width: 0%; transition: width 0.5s; }
-        .fill-vp { background-color: #2F9688; } .fill-p { background-color: #4CAF50; } .fill-n { background-color: #FFEB3B; } .fill-neg { background-color: #FF9800; } .fill-vneg { background-color: #F44336; }
-
-        .grade-table { width: 100%; border-collapse: collapse; margin-top: 15px; }
-        .grade-table th { background-color: #800000; color: white; padding: 8px; text-align: left; border-radius: 4px 0 0 0; }
-        .grade-table th:last-child { border-radius: 0 4px 0 0; text-align: center;}
-        .grade-table td { padding: 10px 8px; border-bottom: 1px solid #ddd; text-align: left; font-weight: bold; color: #333; }
-        .grade-table td:last-child { text-align: center; color: #1565c0; font-size: 16px; }
-
-        .print-fab { position: fixed; bottom: 30px; right: 40px; background-color: #e0e0e0; padding: 12px 30px; font-weight: bold; border-radius: 5px; cursor: pointer; z-index: 100; border:1px solid #ccc; }
-        .print-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 1000; justify-content: center; align-items: flex-start; overflow-y: auto; padding: 40px 0; }
-        .paper-document { background: white; width: 210mm; min-height: 297mm; padding: 20mm; position: relative; }
-        .doc-header { display: flex; align-items: center; gap: 20px; margin-bottom: 30px; border-bottom: 2px solid #333; padding-bottom: 20px; }
-        .doc-logo { height: 80px; }
-        .doc-school-name { font-size: 24px; font-weight: bold; color: #333; }
-        .doc-title { text-align: center; font-size: 18px; font-weight: bold; margin-bottom: 20px; }
-        .summary-table { width: 100%; border-collapse: collapse; margin-bottom: 50px; }
-        .summary-table th, .summary-table td { border: 1px solid #333; padding: 10px; text-align: center; }
-        .modal-actions { position: absolute; top: 20px; right: -80px; display: flex; flex-direction: column; gap: 10px; }
-        .action-btn { background: white; border: none; padding: 10px; border-radius: 50%; cursor: pointer; width: 40px; height: 40px; }
-        
-        @media print {
-            body * { visibility: hidden; }
-            .print-overlay, .print-overlay * { visibility: visible; }
-            .print-overlay { position: absolute; left: 0; top: 0; background: white; }
-            .modal-actions { display: none; }
-            .paper-document { box-shadow: none; margin: 0; width: 100%; }
-        }
-    </style>
+</style>
 </head>
 <body>
+<header></header>
 
-    <header>
-        <div class="brand">
-            <img class="gfislogosummary" src="Asset/JPG/gfislogo.png" alt="logo">
-            <h1>Faculty Evaluation Portal</h1>
-        </div>
-        <nav>
-            <a href="summary.html" class="active">Summary</a>
-            <a href="Comments.html">Comments</a>
-            <a href="upload.html" class="admin-only">Upload</a>
-            <a href="Analytics.html" class="admin-only">Analytics</a>
-            <a href="users.html" class="admin-only">Manage Users</a>
-            <a href="archive.html" class="admin-only">Archive</a>
-        </nav>
-        <div style="display:flex; align-items:center; gap:10px;">
-             <div class="card-avatar" style="width:35px; height:35px; font-size:14px; background-color:#3f0d12; color:white;">SE</div>
-             <a href="password.html" style="font-size:20px; text-decoration:none;" title="Change Password">⚙️</a>
-             <button class="logout-btn" onclick="logoutUser()">Logout</button>
-        </div>
-    </header>
+<div class="filter-bar">
+  <h2 class="filter-title">Executive Summary</h2>
+  <select class="filter-select" id="filterSY" onchange="applyFilters()"><option value="all">All School Years</option></select>
+  <select class="filter-select" id="filterSort" onchange="applyFilters()">
+    <option value="az">Sort: A-Z</option><option value="za">Sort: Z-A</option>
+    <option value="highest">Highest Rating</option><option value="lowest">Lowest Rating</option>
+  </select>
+  <select class="filter-select" id="filterDept" onchange="applyFilters()">
+    <option value="all">All Departments</option><option>Senior High School</option><option>Junior High School</option><option>Elementary</option>
+  </select>
+  <select class="filter-select" id="filterName" onchange="applyFilters()"><option value="all">All Faculty</option></select>
+</div>
+<div class="card-grid" id="cardContainer"><p>Loading summary data...</p></div>
 
-    <div class="filter-bar">
-        <h2 class="filter-title">Summary</h2>
-        <select class="filter-select" id="filterSY" onchange="applyFilters()">
-            <option value="all">All School Years</option>
-        </select>
-        <select class="filter-select" id="filterSort" onchange="applyFilters()">
-            <option value="az">Sort: A-Z</option>
-            <option value="za">Sort: Z-A</option>
-            <option value="highest">Highest Rating</option>
-            <option value="lowest">Lowest Rating</option>
-        </select>
-        <select class="filter-select" id="filterDept" onchange="applyFilters()">
-            <option value="all">All Departments</option>
-            <option value="Senior High School">Senior High School</option>
-            <option value="Junior High School">Junior High School</option>
-            <option value="Elementary">Elementary</option>
-        </select>
-        <select class="filter-select" id="filterName" onchange="applyFilters()">
-            <option value="all">All Faculty</option>
-        </select>
-    </div>
+<div id="gradeBreakdownModal" class="modal-overlay"><div class="modal-content">
+  <span class="modal-close" onclick="closeModal('gradeBreakdownModal')">&times;</span>
+  <h2 id="g-faculty-name"></h2><p>Student Ratings by Grade Level</p>
+  <table class="grade-table"><thead><tr><th>Grade Level</th><th>Average Rating</th></tr></thead><tbody id="gradeTableBody"></tbody></table>
+</div></div>
 
-    <div class="card-grid" id="cardContainer">
-        <p style="grid-column: 1/-1; text-align: center;">Loading summary data...</p>
-    </div>
+<div id="sentimentModal" class="modal-overlay"><div class="modal-content">
+  <span class="modal-close" onclick="closeModal('sentimentModal')">&times;</span>
+  <h2 id="s-faculty-name"></h2><p>Comment Sentiment Analysis</p>
+  <div id="sentimentBars"></div>
+  <p>Total Comments Analyzed: <span id="s-total">0</span></p>
+</div></div>
 
-    <button class="print-fab" onclick="openPrintModal()">Print</button>
+<div id="printModal" class="print-overlay"><div class="paper-document">
+  <div class="modal-actions"><button onclick="window.print()">Print</button> <button onclick="closeModal('printModal')">Close</button></div>
+  <div class="doc-header"><img src="Asset/JPG/gfislogo.png" alt="Logo">Green Fields Integrated School</div>
+  <h3 style="text-align:center">Evaluation Summary</h3>
+  <p>Dear Sir/Madam, below is the consolidated summary of the faculty evaluation results.</p>
+  <table class="summary-table"><thead><tr><th>Category</th><th>Evaluation Rating</th></tr></thead><tbody id="printBody"></tbody></table>
+  <div style="margin:80px 0 0 auto;width:200px;text-align:center;border-top:1px solid #333"><p><b>EDMON B. SEMANA</b></p></div>
+</div></div>
 
-    <div id="gradeBreakdownModal" class="modal-overlay">
-        <div class="modal-content">
-            <span class="modal-close" onclick="closeGradeModal()">&times;</span>
-            <h2 id="g-faculty-name" style="color: #800000; margin-bottom: 5px;">Faculty Name</h2>
-            <p style="color: #666; margin-bottom: 20px; font-size: 14px;">Student Ratings by Grade Level</p>
-            <table class="grade-table">
-                <thead><tr><th>Grade Level</th><th>Average Rating</th></tr></thead>
-                <tbody id="gradeTableBody"><tr><td colspan="2" style="text-align:center;">Loading data...</td></tr></tbody>
-            </table>
-        </div>
-    </div>
+<script>
+const API = 'http://localhost:3000/api';
+let allData = [];
+const byId = id => document.getElementById(id);
+const closeModal = id => byId(id).style.display = 'none';
 
-    <div id="sentimentModal" class="modal-overlay">
-        <div class="modal-content">
-            <span class="modal-close" onclick="closeSentimentModal()">&times;</span>
-            <h2 id="s-faculty-name" style="color: #333; margin-bottom: 5px;">Faculty Name</h2>
-            <p style="color: #666; margin-bottom: 20px; font-size: 14px;">Comment Sentiment Analysis</p>
-            <div class="sentiment-bar-container"><span class="s-label" style="color:#2F9688;">Very Positive</span><div class="s-bar-bg"><div id="bar-vp" class="s-bar-fill fill-vp"></div></div><span id="count-vp" class="s-count">0</span></div>
-            <div class="sentiment-bar-container"><span class="s-label" style="color:#4CAF50;">Positive</span><div class="s-bar-bg"><div id="bar-p" class="s-bar-fill fill-p"></div></div><span id="count-p" class="s-count">0</span></div>
-            <div class="sentiment-bar-container"><span class="s-label" style="color:#9E9E9E;">Neutral</span><div class="s-bar-bg"><div id="bar-n" class="s-bar-fill fill-n"></div></div><span id="count-n" class="s-count">0</span></div>
-            <div class="sentiment-bar-container"><span class="s-label" style="color:#FF9800;">Negative</span><div class="s-bar-bg"><div id="bar-neg" class="s-bar-fill fill-neg"></div></div><span id="count-neg" class="s-count">0</span></div>
-            <div class="sentiment-bar-container"><span class="s-label" style="color:#F44336;">Very Negative</span><div class="s-bar-bg"><div id="bar-vneg" class="s-bar-fill fill-vneg"></div></div><span id="count-vneg" class="s-count">0</span></div>
-            <p style="margin-top:20px; font-size:12px; color:#888;">Total Comments Analyzed: <span id="s-total">0</span></p>
-        </div>
-    </div>
+async function loadSchoolYears() {
+  try {
+    const years = await (await fetch(`${API}/school-years`)).json();
+    years.forEach(y => byId('filterSY').add(new Option(`S.Y ${y.Year_String}`, y.Year_String)));
+  } catch (e) { console.error('Failed to load years', e); }
+}
+async function fetchSummary() {
+  try {
+    allData = await (await fetch(`${API}/summary`)).json();
+    const select = byId('filterName'), chosen = select.value;
+    select.length = 1;
+    [...new Set(allData.map(d => d.faculty_name))].sort().forEach(n => select.add(new Option(n, n)));
+    select.value = chosen; if (!select.value) select.value = 'all';
+    applyFilters();
+  } catch (e) { console.error(e); byId('cardContainer').innerHTML = '<p>Error loading data. Check that the server is running.</p>'; }
+}
+function applyFilters() {
+  const sy = byId('filterSY').value, sort = byId('filterSort').value, dept = byId('filterDept').value, name = byId('filterName').value;
+  const filtered = allData.filter(i =>
+    (name === 'all' || i.faculty_name === name) &&
+    (dept === 'all' || (i.department || '').includes(dept)) &&
+    (sy === 'all' || i.school_year === sy));
+  filtered.sort((a, b) => a.faculty_name.localeCompare(b.faculty_name) * (sort === 'za' ? -1 : 1));
+  renderCards(filtered);
+}
+async function assignDepartment(facultyName) {
+  const department = prompt(`Assign a Department for ${facultyName}:\n(e.g., Senior High School, Junior High School, Elementary)`);
+  if (!department) return;
+  try {
+    const res = await fetch(`${API}/update-department`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ facultyName, department }) });
+    if (res.ok) fetchSummary(); else alert('Failed to update department.');
+  } catch (e) { alert('Network error.'); }
+}
+async function openGradeModal(name) {
+  byId('gradeBreakdownModal').style.display = 'flex';
+  byId('g-faculty-name').innerText = name;
+  const body = byId('gradeTableBody'), msg = t => `<tr><td colspan="2">${t}</td></tr>`;
+  body.innerHTML = msg('Loading data...');
+  try {
+    const grades = await (await fetch(`${API}/student-breakdown/${encodeURIComponent(name)}`)).json();
+    body.innerHTML = grades.map(g => `<tr><td>${g.Grade_Level}</td><td>${parseFloat(g.Average_Rating).toFixed(2)} / 5.00</td></tr>`).join('') || msg('No grade breakdown data uploaded yet.');
+  } catch (e) { body.innerHTML = msg('Failed to load data.'); }
+}
+async function openSentimentModal(name) {
+  byId('sentimentModal').style.display = 'flex';
+  byId('s-faculty-name').innerText = name;
+  byId('sentimentBars').innerHTML = 'Loading...';
+  byId('s-total').innerText = 0;
+  try {
+    const s = await (await fetch(`${API}/sentiment/${encodeURIComponent(name)}`)).json();
+    const types = [['Very Positive','very_positive','#2F9688'],['Positive','positive','#4CAF50'],['Neutral','neutral','#FFEB3B'],['Negative','negative','#FF9800'],['Very Negative','very_negative','#F44336']];
+    byId('s-total').innerText = s.total;
+    byId('sentimentBars').innerHTML = types.map(([label, key, color]) => `<div class="sentiment-bar-container"><span class="s-label">${label}</span><div class="s-bar-bg"><div style="background:${color}" data-w="${s.total > 0 ? s[key] / s.total * 100 : 0}"></div></div><span>${s[key]}</span></div>`).join('');
+    setTimeout(() => document.querySelectorAll('[data-w]').forEach(b => b.style.width = b.dataset.w + '%'), 30);
+  } catch (e) { byId('sentimentBars').innerHTML = 'Failed to load data.'; }
+}
+function openPrintModal() {
+  if (!allData.length) return;
+  const n = v => parseFloat(v) || 0, avg = f => (allData.reduce((t, d) => t + f(d), 0) / allData.length).toFixed(2);
+  const keys = ['student_rating','peer_rating','coordinator_rating','principal_rating'];
+  const labels = ['Student Rating','Peer / Teacher','Head / Coordinator','Principal Rating'];
+  byId('printBody').innerHTML = keys.map((k, i) => `<tr><td>${labels[i]}</td><td>${avg(d => n(d[k]))}</td></tr>`).join('') +
+    `<tr><th>Overall Average</th><th>${avg(d => n(d.overall_rating) || keys.reduce((t, k) => t + n(d[k]), 0) / 4)}</th></tr>`;
+  byId('printModal').style.display = 'flex';
+}
+loadSchoolYears();
+fetchSummary();
+</script>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const KEYS = [['Student','student_rating','#4285f4'],['Peer','peer_rating','#1db584'],['Head','coordinator_rating','#5a5cf0'],['Principal','principal_rating','#a24cf5']];
+const num = v => parseFloat(v) || 0;
+// Average only the ratings that exist, so pending data doesn't count as zero
+const score = f => { const v = KEYS.map(k => num(f[k[1]])).filter(Boolean);
+  return v.length === 4 && num(f.overall_rating) || (v.length ? v.reduce((a,b) => a+b) / v.length : 0); };
+let list = [], page = 0; const SIZE = 6;
+const bar = $('cardContainer').previousElementSibling;
+$('cardContainer').insertAdjacentHTML('beforebegin', '<div class="stats" id="stats"></div>');
+$('cardContainer').insertAdjacentHTML('afterend', '<div id="pager"></div>');
+bar.insertAdjacentHTML('beforeend', '<input class="filter-select" id="search" placeholder="Search faculty" aria-label="Search faculty"><button class="tool" id="view">List view</button><button class="tool" id="csv">Export CSV</button><button class="tool primary" id="report">Export report</button>');
 
-    <div id="printModal" class="print-overlay">
-        <div class="paper-document">
-            <div class="modal-actions"><button class="action-btn" onclick="window.print()" title="Print">🖨️</button><button class="action-btn" onclick="closePrintModal()" title="Close">❌</button></div>
-            <div class="doc-header"><img src="Asset/JPG/gfislogo.png" alt="Logo" class="doc-logo"><div class="doc-school-name">Green Fields Integrated School</div></div>
-            <div class="doc-title">Evaluation Summary</div>
-            <p style="font-size:14px; text-align:justify; margin-bottom:20px;">Dear Sir/Madam, below is the consolidated summary of the faculty evaluation results.</p>
-            <table class="summary-table">
-                <thead><tr><th style="text-align: left;">Category</th><th>Evaluation Rating</th></tr></thead>
-                <tbody>
-                    <tr><td style="text-align: left;">Student Rating</td><td id="printStudent">0.00</td></tr>
-                    <tr><td style="text-align: left;">Peer / Teacher</td><td id="printPeer">0.00</td></tr>
-                    <tr><td style="text-align: left;">Head / Coordinator</td><td id="printCoord">0.00</td></tr>
-                    <tr><td style="text-align: left;">Principal Rating</td><td id="printPrincipal">0.00</td></tr>
-                    <tr><td style="text-align: left; font-weight: bold;">Overall Average</td><td style="font-weight: bold;" id="printOverall">0.00</td></tr>
-                </tbody>
-            </table>
-            <div style="text-align: right; margin-top: 80px;"><div style="display: inline-block; text-align: center;"><div style="border-top: 1px solid #333; width: 200px;"></div><p style="font-weight:bold; margin-top:5px;">EDMON B. SEMANA</p></div></div>
-        </div>
-    </div>
+function draw() {
+  const pages = Math.ceil(list.length / SIZE); page = Math.min(page, Math.max(pages-1, 0));
+  const admin = (localStorage.getItem('userRole') || '').toLowerCase() === 'admin';
+  const ranked = allData.map(score).sort((a,b) => b-a);
+  const cut = ranked.length >= 10 ? ranked[Math.ceil(ranked.length/10)-1] : Infinity;
+  $('cardContainer').innerHTML = list.slice(page*SIZE, page*SIZE+SIZE).map((f,i) => {
+    const dept = f.department && f.department !== 'Unassigned' ? f.department : '';
+    const s = score(f);
+    return `<div class="summary-card" data-i="${page*SIZE+i}" style="animation-delay:${i*60}ms">
+    <div class="top"><div class="card-avatar" style="background:${KEYS[i%4][2]}">${esc(String(f.faculty_name).split(' ').map(n => n[0]).join('').slice(0,2))}</div>
+    <div><h3>${esc(f.faculty_name)}</h3><small>${esc(dept)}</small>${admin ? ` <button class="link" data-act="dept">${dept ? 'Edit' : '+ Assign dept'}</button>` : ''}${s >= cut ? '<span class="badge">Top 10%</span>' : ''}<br><small>${esc(f.school_year || 'Legacy data')}</small></div>
+    <div class="score">${s.toFixed(1)}<small> / 5</small></div></div>
+    <div class="rows"><p class="note">Dashed line: 4.5 benchmark</p>${KEYS.map(([label,key,color]) => { const v = num(f[key]);
+      return `<div class="row"><span>${label}</span><div class="track mark">${v ? `<i style="width:${v*20}%;background:${v < 4 ? '#f5ac0b' : color}"></i>` : '<div class="pending">Pending data</div>'}</div><b>${v ? v.toFixed(1) : '–'}</b></div>`; }).join('')}</div>
+    <div class="foot"><button class="link" data-act="grade">Grade breakdown</button><button class="link" data-act="remarks">View remarks</button></div></div>`;
+  }).join('') || '<p>No faculty match these filters.</p>';
+  $('pager').innerHTML = pages > 1 ? Array.from({length:pages}, (_,i) => `<button class="tool ${i === page ? 'on' : ''}" data-p="${i}">${i+1}</button>`).join('') : '';
+}
 
-    <script>
-        let allData = [];
+window.renderCards = data => {
+  const q = $('search').value.toLowerCase();
+  list = data.filter(f => String(f.faculty_name).toLowerCase().includes(q));
+  if ($('filterSort').value === 'highest') list.sort((a,b) => score(b)-score(a));
+  if ($('filterSort').value === 'lowest') list.sort((a,b) => score(a)-score(b));
+  const n = list.length, mean = n ? list.reduce((t,f) => t+score(f), 0)/n : 0;
+  const full = list.filter(f => KEYS.every(k => num(f[k[1]]))).length;
+  const groups = KEYS.map(([l,k]) => { const v = list.map(f => num(f[k])).filter(Boolean); return [l, v.length ? v.reduce((a,b) => a+b)/v.length : 0]; }).sort((a,b) => b[1]-a[1]);
+  const best = [...list].sort((a,b) => score(b)-score(a))[0];
+  $('stats').innerHTML = [['Overall mean score', mean.toFixed(2)+' / 5'], ['Complete evaluations', `${full} of ${n}`], ['Highest group', `${groups[0][0]}: ${groups[0][1].toFixed(2)}`], ['Top performer', best ? `${esc(best.faculty_name)}: ${score(best).toFixed(2)}` : '–']]
+    .map(([a,b]) => `<div class="stat"><span>${a}</span><b>${b}</b></div>`).join('');
+  page = 0; draw();
+};
 
-        async function loadSchoolYears() {
-            try {
-                const res = await fetch('http://localhost:3000/api/school-years');
-                const years = await res.json();
-                const select = document.getElementById('filterSY');
-                select.innerHTML = '<option value="all">All School Years</option>';
-                years.forEach(y => {
-                    select.innerHTML += `<option value="${y.Year_String}">S.Y ${y.Year_String}</option>`;
-                });
-            } catch(e) { console.error("Failed to load years"); }
-        }
-        
-        async function fetchSummary() {
-            try {
-                const response = await fetch('http://localhost:3000/api/summary');
-                allData = await response.json();
-                populateNameDropdown();
-                applyFilters();
-            } catch (error) { document.getElementById('cardContainer').innerHTML = '<p>Error loading data.</p>'; }
-        }
+$('cardContainer').onclick = e => {
+  const act = e.target.dataset.act; if (!act) return;
+  const name = list[e.target.closest('[data-i]').dataset.i].faculty_name;
+  ({dept: assignDepartment, grade: openGradeModal, remarks: openSentimentModal})[act](name);
+};
+$('pager').onclick = e => { if (e.target.dataset.p) { page = +e.target.dataset.p; draw(); } };
+$('search').oninput = () => applyFilters();
+$('view').onclick = () => { $('view').textContent = $('cardContainer').classList.toggle('list') ? 'Grid view' : 'List view'; };
+$('report').onclick = () => openPrintModal();
+$('csv').onclick = () => {
+  const cell = v => { v = String(v ?? ''); if (/^[=+\-@]/.test(v)) v = "'" + v; return `"${v.replace(/"/g,'""')}"`; };
+  const rows = [['Faculty','Department','School year',...KEYS.map(k => k[0]),'Overall'], ...list.map(f => [f.faculty_name, f.department, f.school_year, ...KEYS.map(k => f[k[1]]), score(f).toFixed(2)])];
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\n')], {type:'text/csv'}));
+  a.download = 'faculty-summary.csv'; a.click();
+};
+if (allData.length) applyFilters();
+})();
 
-        function populateNameDropdown() {
-            const nameSelect = document.getElementById('filterName');
-            nameSelect.innerHTML = '<option value="all">All Faculty</option>'; 
-            const uniqueNames = [...new Set(allData.map(d => d.faculty_name))].sort();
-            uniqueNames.forEach(name => {
-                const opt = document.createElement('option');
-                opt.value = name; opt.innerText = name;
-                nameSelect.appendChild(opt);
-            });
-        }
-
-        function applyFilters() {
-            const syValue = document.getElementById('filterSY').value;
-            const sortValue = document.getElementById('filterSort').value;
-            const deptValue = document.getElementById('filterDept').value;
-            const nameValue = document.getElementById('filterName').value;
-
-            let filtered = allData.filter(item => {
-                if (nameValue !== 'all' && item.faculty_name !== nameValue) return false;
-                if (deptValue !== 'all' && (!item.department || !item.department.includes(deptValue))) return false;
-                if (syValue !== 'all' && item.school_year !== syValue) return false;
-                return true;
-            });
-
-            if (sortValue === 'az') filtered.sort((a, b) => a.faculty_name.localeCompare(b.faculty_name));
-            else if (sortValue === 'za') filtered.sort((a, b) => b.faculty_name.localeCompare(a.faculty_name));
-            else if (sortValue === 'highest') filtered.sort((a, b) => (b.overall_rating || 0) - (a.overall_rating || 0));
-            else if (sortValue === 'lowest') filtered.sort((a, b) => (a.overall_rating || 0) - (b.overall_rating || 0));
-
-            renderCards(filtered);
-        }
-
-        function renderCards(data) {
-            const container = document.getElementById('cardContainer');
-            container.innerHTML = '';
-            if (data.length === 0) { container.innerHTML = '<p style="grid-column: 1/-1; text-align: center;">No faculty members found matching filters.</p>'; return; }
-            
-            const canEdit = localStorage.getItem('userRole').toLowerCase() === 'admin';
-
-            data.forEach(faculty => {
-                const student = parseFloat(faculty.student_rating || 0).toFixed(1);
-                const peer = parseFloat(faculty.peer_rating || 0).toFixed(1);
-                const head = parseFloat(faculty.coordinator_rating || 0).toFixed(1);
-                const principal = parseFloat(faculty.principal_rating || 0).toFixed(1);
-                
-                let overall = parseFloat(faculty.overall_rating || 0);
-                if(overall === 0) overall = (parseFloat(student)+parseFloat(peer)+parseFloat(head)+parseFloat(principal))/4;
-                const overallFixed = overall.toFixed(1);
-
-                const studentPos = (student / 5) * 100; const peerPos = (peer / 5) * 100;
-                const headPos = (head / 5) * 100; const principalPos = (principal / 5) * 100;
-                const initials = faculty.faculty_name ? faculty.faculty_name.split(' ').map(n=>n[0]).join('').substring(0,2) : '??';
-                
-                const editPencil = canEdit ? `<span style="cursor:pointer; font-size:12px; margin-left:5px;" title="Assign Department" onclick="event.stopPropagation(); assignDepartment('${faculty.faculty_name}')">✏️</span>` : '';
-                const displayDept = (faculty.department && faculty.department !== 'Unassigned') ? faculty.department : "No Department Assigned";
-
-                const html = `
-                <div class="summary-card" onclick="openSentimentModal('${faculty.faculty_name}')" title="Click anywhere to see Comment Analysis">
-                    <div class="card-header">
-                        <div class="card-avatar">${initials}</div>
-                        <div class="card-info">
-                            <h3>${faculty.faculty_name}</h3>
-                            <p style="margin-bottom: 2px;">🎓 ${faculty.school_year || 'Legacy Data'}</p>
-                            <p style="color: #1565c0; font-weight: bold;">🏢 ${displayDept} ${editPencil}</p>
-                        </div>
-                    </div>
-                    <div class="rating-box">
-                        <span class="rating-text">Average rating: ${overallFixed}/5</span>
-                        <div class="progress-container drill-down-row" onclick="event.stopPropagation(); openGradeModal('${faculty.faculty_name}')" title="Click for Grade Level Breakdown">
-                            <div class="progress-label">
-                                <span class="drill-down-text">Student: ${student}/5 🔍</span>
-                            </div>
-                            <div class="gradient-bar"><div class="marker" style="left: ${studentPos}%"></div></div>
-                        </div>
-                        <div class="progress-container"><div class="progress-label"><span>Peer: ${peer}/5</span></div><div class="gradient-bar"><div class="marker" style="left: ${peerPos}%"></div></div></div>
-                        <div class="progress-container"><div class="progress-label"><span>Head: ${head}/5</span></div><div class="gradient-bar"><div class="marker" style="left: ${headPos}%"></div></div></div>
-                        <div class="progress-container" style="margin-bottom:0;"><div class="progress-label"><span>Principal: ${principal}/5</span></div><div class="gradient-bar"><div class="marker" style="left: ${principalPos}%"></div></div></div>
-                    </div>
-                </div>`;
-                container.innerHTML += html;
-            });
-        }
-
-        async function assignDepartment(facultyName) {
-            const newDept = prompt(`Assign a Department for ${facultyName}:\n(e.g., Senior High School, Junior High School, Elementary)`);
-            if (!newDept) return; 
-            try {
-                const res = await fetch('http://localhost:3000/api/update-department', {
-                    method: 'POST', headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ facultyName: facultyName, department: newDept })
-                });
-                if(res.ok) fetchSummary(); else alert("Failed to update department.");
-            } catch(e) { alert("Network error."); }
-        }
-
-        async function openGradeModal(facultyName) {
-            document.getElementById('gradeBreakdownModal').style.display = 'flex';
-            document.getElementById('g-faculty-name').innerText = facultyName;
-            const tbody = document.getElementById('gradeTableBody');
-            tbody.innerHTML = '<tr><td colspan="2" style="text-align:center;">Loading data...</td></tr>';
-            try {
-                const res = await fetch(`http://localhost:3000/api/student-breakdown/${encodeURIComponent(facultyName)}`);
-                const grades = await res.json();
-                if (grades.length === 0) { tbody.innerHTML = '<tr><td colspan="2" style="text-align:center; color:#999;">No grade breakdown data uploaded yet.</td></tr>'; return; }
-                tbody.innerHTML = '';
-                grades.forEach(g => { tbody.innerHTML += `<tr><td>${g.Grade_Level}</td><td>${parseFloat(g.Average_Rating).toFixed(2)} / 5.00</td></tr>`; });
-            } catch (e) { tbody.innerHTML = '<tr><td colspan="2" style="text-align:center; color:red;">Failed to load data.</td></tr>'; }
-        }
-        function closeGradeModal() { document.getElementById('gradeBreakdownModal').style.display = 'none'; }
-
-        async function openSentimentModal(name) {
-            document.getElementById('sentimentModal').style.display = 'flex';
-            document.getElementById('s-faculty-name').innerText = name;
-            ['vp','p','n','neg','vneg'].forEach(id => { document.getElementById('bar-'+id).style.width = '0%'; document.getElementById('count-'+id).innerText = '...'; });
-            try {
-                const res = await fetch(`http://localhost:3000/api/sentiment/${encodeURIComponent(name)}`);
-                const stats = await res.json();
-                document.getElementById('s-total').innerText = stats.total;
-                const setBar = (id, count) => {
-                    document.getElementById('count-'+id).innerText = count;
-                    const pct = stats.total > 0 ? (count / stats.total) * 100 : 0;
-                    document.getElementById('bar-'+id).style.width = pct + '%';
-                };
-                setBar('vp', stats.very_positive); setBar('p', stats.positive); setBar('n', stats.neutral); setBar('neg', stats.negative); setBar('vneg', stats.very_negative);
-            } catch (e) { console.error(e); }
-        }
-        function closeSentimentModal() { document.getElementById('sentimentModal').style.display = 'none'; }
-
-        function openPrintModal() {
-            if(allData.length === 0) return;
-            let totalPeer = 0, totalStudent = 0, totalHead = 0, totalPrincipal = 0, totalOverall = 0;
-            allData.forEach(d => { 
-                totalStudent += parseFloat(d.student_rating || 0); totalPeer += parseFloat(d.peer_rating || 0);
-                totalHead += parseFloat(d.coordinator_rating || 0); totalPrincipal += parseFloat(d.principal_rating || 0);
-                let ov = parseFloat(d.overall_rating || 0); if(ov === 0) ov = (parseFloat(d.student_rating||0) + parseFloat(d.peer_rating||0) + parseFloat(d.coordinator_rating||0) + parseFloat(d.principal_rating||0)) / 4;
-                totalOverall += ov;
-            });
-            const count = allData.length || 1;
-            document.getElementById('printStudent').textContent = (totalStudent / count).toFixed(2);
-            document.getElementById('printPeer').textContent = (totalPeer / count).toFixed(2);
-            document.getElementById('printCoord').textContent = (totalHead / count).toFixed(2);
-            document.getElementById('printPrincipal').textContent = (totalPrincipal / count).toFixed(2);
-            document.getElementById('printOverall').textContent = (totalOverall / count).toFixed(2);
-            document.getElementById('printModal').style.display = 'flex';
-        }
-        function closePrintModal() { document.getElementById('printModal').style.display = 'none'; }
-
-        loadSchoolYears(); 
-        fetchSummary();
-    </script>
+</script>
+<script src="Asset/JS/header.js"></script>
 </body>
 </html>

@@ -1,148 +1,212 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Upload Evaluations</title>
-    <link rel="stylesheet" href="Asset/CSS/styles.css">
-    
-    <script>
-        const role = localStorage.getItem('userRole');
-        if (!role || role.toLowerCase() !== 'admin') {
-            alert("Security Redirect: You do not have permission to view this page.");
-            window.location.href = 'summary.html';
-        }
-        function logoutUser() {
-            localStorage.clear();
-            window.location.href = 'index.html';
-        }
-    </script>
-
-    <style>
-        body { background-color: #f0f4f0; font-family: 'Arial', sans-serif; margin: 0; }
-        header { display: flex; justify-content: space-between; align-items: center; padding: 15px 40px; background-color: #fff; border-bottom: 1px solid #ddd; }
-        .brand { display: flex; align-items: center; gap: 15px; }
-        .gfislogosummary { height: 50px; }
-        nav a { margin: 0 15px; text-decoration: none; color: #333; font-weight: bold; }
-        nav a.active { color: #800000; border-bottom: 2px solid #800000; }
-        .logout-btn { background: #3f0d12; color: white; padding: 8px 20px; text-decoration: none; border-radius: 5px; cursor: pointer; border: none; font-size: 16px; }
-        .card-avatar { display: flex; align-items: center; justify-content: center; font-weight: bold; border-radius: 50%; }
-
-        .container { max-width: 600px; margin: 50px auto; background: white; padding: 40px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); text-align: center; }
-        h2 { color: #800000; margin-bottom: 20px; }
-        .upload-box { border: 2px dashed #800000; padding: 40px; border-radius: 10px; cursor: pointer; transition: 0.3s; background: #fafafa; }
-        .upload-box:hover { background: #f0f0f0; }
-        .type-selector { margin-bottom: 20px; text-align: left; }
-        .type-selector label { font-weight: bold; display: block; margin-bottom: 8px; }
-        .type-selector select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; font-size: 16px; margin-bottom: 15px;}
-        .upload-btn { background-color: #800000; color: white; padding: 12px 30px; border: none; border-radius: 5px; font-size: 16px; cursor: pointer; margin-top: 20px; width: 100%; }
-        .upload-btn:hover { background-color: #5f0a0e; }
-        #resetBtn { background-color: #555; margin-top: 10px; }
-        #resetBtn:hover { background-color: #333; }
-        .message { margin-top: 15px; font-weight: bold; color: #333; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Upload Evaluations</title>
+<script>
+const role = localStorage.getItem('userRole');
+if (!role || role.toLowerCase() !== 'admin') {
+  alert("Security Redirect: You do not have permission to view this page.");
+  window.location.href = 'summary.html';
+}
+function logoutUser() { localStorage.clear(); window.location.href = 'index.html'; }
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+:root{--ink:#111a33;--mute:#5b6784;--line:#dfe3ee;--maroon:#7c1626;--ease:cubic-bezier(.22,1,.36,1)}
+body{margin:0;background:#f7f8fb;color:var(--ink);font-family:Inter,Arial,sans-serif}
+button,select{font:inherit;color:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:default}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:18px 5%;background:linear-gradient(100deg,#123a48,#111a2e 30%,#161a30 70%,#5c1a2a);color:#fff}
+.brand,.user{display:flex;align-items:center;gap:12px}.brand img{height:50px}h1{font-size:22px;margin:0}
+nav{display:flex;flex-wrap:wrap;gap:4px;background:#ffffff12;padding:6px;border-radius:12px}
+nav a{color:#c5cbdc;text-decoration:none;padding:9px 14px;border-radius:8px;transition:background .25s}
+nav a:hover{background:#ffffff18}nav a.active{background:var(--maroon);color:#fff}
+.user button{background:var(--maroon);color:#fff;border:0;border-radius:8px;padding:9px 16px}.user a{text-decoration:none}
+main{padding:32px 5%}h2{margin:0}h3{margin:0 0 14px;font-size:18px}small{color:var(--mute)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px;margin-top:24px;min-width:0}
+.steps{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;list-style:none}
+.steps li{color:#98a1b8;font-weight:600;transition:color .3s}.steps li.on{color:var(--maroon)}.steps li.done{color:#12825e}.steps li.done::before{content:'✓ '}
+.layout{display:grid;grid-template-columns:2fr 1fr;gap:24px;align-items:start}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+select{display:block;width:100%;margin-top:6px;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+#drop{display:block;width:100%;margin-top:20px;padding:48px 16px;border:2px dashed #8fb4ea;border-radius:12px;background:#eef4ff;transition:transform .25s var(--ease),background .25s}
+#drop:hover,#drop.over{background:#e0ecff;transform:scale(1.01)}
+.btn{padding:11px 18px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.primary{background:var(--maroon);color:#fff;border-color:var(--maroon)}
+.actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+.scroll{overflow:auto}table{border-collapse:collapse;font-size:13px;width:100%}th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;white-space:nowrap}
+.log{border-bottom:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere}
+#message{font-weight:600}
+#preview:not([hidden]),.log{animation:rise .45s var(--ease) both}
+:focus-visible{outline:2px solid #4b3fd6;outline-offset:2px}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+@media(max-width:850px){.layout,.fields{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
-
-    <header>
-        <div class="brand">
-            <img class="gfislogosummary" src="Asset/JPG/gfislogo.png" alt="logo">
-            <h1>Faculty Evaluation Portal</h1>
+<header></header>
+<main>
+  <h2>Upload evaluation data</h2>
+  <small>Choose an Excel file, check the preview, then import it.</small>
+  <ol class="panel steps" id="steps"><li>1. Configure</li><li>2. Choose file</li><li>3. Preview and import</li></ol>
+  <div class="layout">
+    <div>
+      <section class="panel">
+        <div class="fields">
+          <label>School year<select id="schoolYearSelect"><option value="">Loading...</option></select></label>
+          <label>Evaluation type<select id="ratingType">
+            <option value="student">Student Evaluation</option><option value="peer">Peer / Co-Worker</option>
+            <option value="head">Department Head</option><option value="principal">Principal</option>
+          </select></label>
         </div>
-        <nav>
-            <a href="summary.html">Summary</a>
-            <a href="Comments.html">Comments</a>
-            <a href="upload.html" class="active">Upload</a>
-            <a href="Analytics.html">Analytics</a>
-            <a href="users.html">Manage Users</a>
-            <a href="archive.html">Archive</a>
-
-        </nav>
-        <div style="display:flex; align-items:center; gap:10px;">
-            <div class="card-avatar" style="width:35px; height:35px; font-size:14px; background-color:#3f0d12; color:white;">SE</div>
-            <a href="password.html" style="font-size:20px; text-decoration:none;" title="Change Password">⚙️</a>
-            <button class="logout-btn" onclick="logoutUser()">Logout</button>
-        </div>
-    </header>
-
-    <div class="container">
-        <h2>Upload Evaluation Data</h2>
-        
-        <div class="type-selector">
-            <label>1. Select School Year for this data:</label>
-            <select id="schoolYearSelect">
-                <option value="">Loading...</option>
-            </select>
-
-            <label>2. Select Evaluation Type:</label>
-            <select id="ratingType">
-                <option value="student">Student Evaluation</option>
-                <option value="peer">Peer / Co-Worker</option>
-                <option value="head">Department Head</option>
-                <option value="principal">Principal</option>
-            </select>
-            <p style="font-size: 12px; color: #666; margin-top: 5px;">* System will Auto-Detect type from Sheet Name or Filename first.</p>
-        </div>
-
-        <div class="upload-box" onclick="document.getElementById('fileInput').click()">
-            <p>Click here to select an Excel File</p>
-            <input type="file" id="fileInput" accept=".xlsx, .xls" style="display: none;" onchange="showFileName()">
-            <p id="fileName" style="font-size: 14px; color: gray;"></p>
-        </div>
-
-        <button type="button" class="upload-btn" onclick="uploadFile()">Upload File</button>
-        <p class="message" id="message"></p>
+        <p><small>The system detects the type from the sheet name or filename first.</small></p>
+        <button type="button" id="drop"><b>Drop an Excel or CSV file here, or click to browse</b><br><small>.xlsx, .xls or .csv</small></button>
+        <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" hidden>
+        <p id="message" role="status"></p>
+      </section>
+      <section class="panel" id="preview" hidden>
+        <h3 id="fileName"></h3>
+        <div id="sheets" class="scroll"></div>
+        <div class="actions"><button class="btn" id="cancel">Cancel</button><button class="btn primary" id="import">Import file</button></div>
+      </section>
     </div>
+    <aside class="panel">
+      <h3>Recent imports</h3><small>From your database</small>
+      <div id="log"></div>
+    </aside>
+  </div>
+</main>
+<script>
+const API = 'http://localhost:3000/api';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+let file = null, busy = false;
 
-    <script>
-        // 🌟 Load School Years automatically!
-        async function loadSchoolYears() {
-            try {
-                const res = await fetch('http://localhost:3000/api/school-years');
-                const years = await res.json();
-                const select = document.getElementById('schoolYearSelect');
-                select.innerHTML = '';
-                years.forEach(y => {
-                    select.innerHTML += `<option value="${y.Year_String}">S.Y ${y.Year_String}</option>`;
-                });
-            } catch(e) { console.error("Failed to load years"); }
-        }
+function step(n) {
+  [...$('steps').children].forEach((li, i) => li.className = i < n ? 'done' : i === n ? 'on' : '');
+}
+function say(text, color = '') { $('message').textContent = text; $('message').style.color = color; }
 
-        function showFileName() {
-            const input = document.getElementById('fileInput');
-            const nameDisplay = document.getElementById('fileName');
-            if(input.files.length > 0) nameDisplay.innerText = "Selected: " + input.files[0].name;
-            else nameDisplay.innerText = "";
-        }
+async function loadSchoolYears() {
+  try {
+    const years = await (await fetch(`${API}/school-years`)).json();
+    $('schoolYearSelect').innerHTML = years.map(y => `<option value="${esc(y.Year_String)}">S.Y ${esc(y.Year_String)}</option>`).join('');
+  } catch (e) { say('Could not load school years. Check that the server is running.', '#b00020'); }
+}
 
-        async function uploadFile() {
-            const input = document.getElementById('fileInput');
-            const file = input.files[0];
-            const type = document.getElementById('ratingType').value;
-            const sy = document.getElementById('schoolYearSelect').value; 
-            const msg = document.getElementById('message');
+// Mirrors how server.js reads a file
+const RULES = [[/student|learner/i, 'Student'], [/peer|coworker|co-worker/i, 'Peer'], [/head|coordinator|supervisor/i, 'Head'], [/principal|admin/i, 'Principal']];
+const IGNORE = /\b(TIMESTAMP|DATE|TIME|EMAIL|USERNAME|NAME|STUDENT|ID|LRN|GRADE LEVEL|GRADE|SECTION|COURSE|SUBJECT|CLASS|DEPARTMENT|SEMESTER|SCHOOL YEAR|TERM|REMARKS|COMMENTS|SUGGESTIONS|FEEDBACK|TOTAL|SCORE|AVERAGE)\b/i;
+let book = null;
 
-            if (!file) { msg.innerText = "Please select a file first."; msg.style.color = "red"; return; }
-            msg.innerText = "Uploading..."; msg.style.color = "blue";
+async function check() {
+  if (!file || !book) return;
+  const sy = $('schoolYearSelect').value;
+  let summary = [];
+  try { summary = await (await fetch(`${API}/summary`)).json(); } catch (e) { console.error(e); }
+  const column = { Student: 'student_rating', Peer: 'peer_rating', Head: 'coordinator_rating', Principal: 'principal_rating' };
+  $('sheets').innerHTML = book.SheetNames.map(sheet => {
+    let rows = XLSX.utils.sheet_to_json(book.Sheets[sheet]);
+    if (!rows.length) return `<p><b>${esc(sheet)}</b>: empty, will be skipped.</p>`;
+    const first = Object.keys(rows[0])[0];
+    if (!/TIME|EMAIL|GRADE/i.test(first)) rows = XLSX.utils.sheet_to_json(book.Sheets[sheet], { range: 1 });
+    const type = (RULES.find(r => r[0].test(sheet)) || RULES.find(r => r[0].test(file.name)))?.[1]
+      || { student: 'Student', peer: 'Peer', head: 'Head', principal: 'Principal' }[$('ratingType').value];
+    const headers = Object.keys(rows[0] || {}).filter(h => !IGNORE.test(h));
+    const names = [...new Set(headers.map(h => h.split('[')[0].replace(/\d+$|[-_]$/, '').trim()))];
+    let scores = 0, comments = 0;
+    rows.forEach(row => headers.forEach(h => {
+      const v = String(row[h] ?? '').trim();
+      if (!v) return;
+      if (!isNaN(v)) { if (+v > 0 && +v <= 10) scores++; }
+      else if (v.length > 1 && /[^0-9.,\s-]/.test(v)) comments++;
+    }));
+    const repeat = summary.some(x => x.school_year === sy && +x[column[type]] > 0);
+    return `<p><b>${esc(sheet)}</b>: will import as <b>${type}</b></p>
+      <p>${rows.length} responses, ${scores} scores, ${comments} comments</p>
+      <p><small>Faculty columns found: ${names.map(esc).join(', ') || 'none'}</small></p>
+      ${scores ? '' : '<p style="color:#b00020">No scores from 1 to 10 found. Check the file.</p>'}
+      ${repeat ? `<p style="color:#a35f00"><b>${type} data already exists for ${esc(sy)}.</b> Importing again averages the scores with the old ones and adds the comments again.</p>` : ''}`;
+  }).join('');
+}
 
-            const formData = new FormData();
-            formData.append('ExcelFile', file);
-            formData.append('ratingType', type); 
-            formData.append('schoolYear', sy); 
+async function choose(chosen) {
+  if (!chosen || busy) return;
+  if (!/\.(xlsx?|csv)$/i.test(chosen.name)) return say('Choose an .xlsx, .xls or .csv file.', '#b00020');
+  file = chosen;
+  book = null;
+  $('sheets').textContent = 'Checking file...';
+  say('');
+  $('preview').hidden = false;
+  $('fileName').textContent = `${file.name} (${Math.ceil(file.size / 1024)} KB)`;
+  step(2);
+  try {
+    book = XLSX.read(await chosen.arrayBuffer());
+    if (file === chosen) await check();
+  } catch (e) {
+    console.error(e);
+    $('sheets').innerHTML = '<p>Preview unavailable. You can still import the file.</p>';
+  }
+}
 
-            try {
-                const response = await fetch('http://localhost:3000/api/upload', { method: 'POST', body: formData });
-                const result = await response.json();
-                
-                if (response.ok) { msg.innerText = "✅ " + (result.message || "Upload Successful"); msg.style.color = "green"; }
-                else { msg.innerText = "❌ Error: " + result.error; msg.style.color = "red"; }
-            } catch (error) {
-                console.error(error); msg.innerText = "❌ Network Error"; msg.style.color = "red";
-            } finally { input.value = ''; }
-        }
+function reset() {
+  file = null;
+  $('fileInput').value = '';
+  $('preview').hidden = true;
+  step(1);
+}
 
+async function drawLog() {
+  try {
+    const res = await fetch(`${API}/import-history`);
+    if (!res.ok) throw new Error(res.status);
+    $('log').innerHTML = (await res.json()).map(x => `<div class="log"><b>${esc(x.type)}, S.Y ${esc(x.school_year)}</b><br><small>${esc(x.faculty)} faculty, ${esc(x.logged)}</small></div>`).join('') || '<p>No imports yet.</p>';
+  } catch (e) { $('log').innerHTML = '<p>History unavailable. Restart the server with the new server.js.</p>'; }
+}
 
-        loadSchoolYears(); // Trigger load immediately
-    </script>
+async function uploadFile() {
+  if (!file || busy) return;
+  const type = $('ratingType').value, sy = $('schoolYearSelect').value, name = file.name;
+  const form = new FormData();
+  form.append('ExcelFile', file);
+  form.append('ratingType', type);
+  form.append('schoolYear', sy);
+  busy = true;
+  $('import').disabled = $('cancel').disabled = true;
+  say('Uploading...', '#2448b0');
+  try {
+    const res = await fetch(`${API}/upload`, { method: 'POST', body: form });
+    const result = await res.json();
+    if (!res.ok) return say('Error: ' + result.error, '#b00020');
+    drawLog();
+    reset();
+    step(3);
+    say(result.message || 'Upload successful', '#12825e');
+  } catch (e) {
+    console.error(e);
+    say('Network error. Check that the server is running.', '#b00020');
+  } finally {
+    busy = false;
+    $('import').disabled = $('cancel').disabled = false;
+  }
+}
+
+const drop = $('drop');
+drop.onclick = () => $('fileInput').click();
+$('fileInput').onchange = e => choose(e.target.files[0]);
+drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+drop.ondragleave = () => drop.classList.remove('over');
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); choose(e.dataTransfer.files[0]); };
+$('cancel').onclick = () => { reset(); say(''); };
+$('import').onclick = uploadFile;
+$('ratingType').onchange = $('schoolYearSelect').onchange = check;
+step(1);
+drawLog();
+loadSchoolYears();
+</script>
+<script src="Asset/JS/header.js"></script>
 </body>
 </html>

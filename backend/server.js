@@ -192,7 +192,8 @@ app.post('/api/upload', upload.single('ExcelFile'), async (req, res) => {
             let previousGroupName = null;
 
             headers.forEach(header => {
-                if (ignoreList.some(meta => header.toUpperCase() === meta || header.toUpperCase().includes(meta))) return;
+                // Whole words only, so names like DAVID are not skipped for containing ID
+                if (ignoreList.some(meta => new RegExp(`\\b${meta}\\b`, 'i').test(header))) return;
                 let name = header.trim();
                 let isNumbered = false;
                 const bracketMatch = name.match(/^(.*?)\[/);
@@ -573,6 +574,17 @@ app.post('/api/school-years/restore/:year', async (req, res) => {
     try {
         await queryDB("UPDATE School_Years SET is_archived = 0 WHERE Year_String = ?", [req.params.year]);
         res.json({ success: true, message: `"${req.params.year}" has been restored successfully.` });
+    } catch (err) { res.status(500).json({ error: 'Database error.' }); }
+});
+
+app.get('/api/import-history', async (req, res) => {
+    try {
+        res.json(await queryDB(`
+            SELECT DATE_FORMAT(rh.Date_Logged, '%b %e, %Y %l:%i %p') AS logged, rh.School_Year AS school_year,
+                   t.Type_Name AS type, COUNT(*) AS faculty
+            FROM Rating_History rh JOIN Evaluation_Types t ON rh.Type_ID = t.Type_ID
+            GROUP BY logged, rh.School_Year, t.Type_Name
+            ORDER BY MAX(rh.Date_Logged) DESC LIMIT 8`));
     } catch (err) { res.status(500).json({ error: 'Database error.' }); }
 });
 

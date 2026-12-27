@@ -75,6 +75,7 @@
         .toast.success { background: #2e7d32; }
         .toast.error { background: #c62828; }
     </style>
+<link rel="stylesheet" href="Asset/CSS/theme.css">
 </head>
 <body>
 
@@ -92,25 +93,7 @@
         </div>
     </div>
 
-    <header>
-        <div class="brand">
-            <img class="gfislogosummary" src="Asset/JPG/gfislogo.png" alt="logo">
-            <h1>Faculty Evaluation Portal</h1>
-        </div>
-        <nav>
-            <a href="summary.html">Summary</a>
-            <a href="Comments.html">Comments</a>
-            <a href="upload.html">Upload</a>
-            <a href="Analytics.html">Analytics</a>
-            <a href="users.html" class="active">Manage Users</a>
-            <a href="archive.html">Archive</a>
-        </nav>
-        <div style="display:flex; align-items:center; gap:10px;">
-            <div class="card-avatar" style="width:35px; height:35px; font-size:14px; background-color:#3f0d12; color:white;">SE</div>
-            <a href="password.html" style="font-size:20px; text-decoration:none;" title="Change Password">⚙️</a>
-            <button class="logout-btn" onclick="logoutUser()">Logout</button>
-        </div>
-    </header>
+    <header></header>
 
     <div class="dashboard-container">
         <!-- Create User Form -->
@@ -335,5 +318,7 @@
         fetchUsers();
         fetchSchoolYears();
     </script>
+<script src="Asset/JS/header.js"></script>
+<script src="Asset/JS/users-ui.js"></script>
 </body>
 </html>
