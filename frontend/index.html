@@ -25,6 +25,7 @@ body{display:grid;place-items:center;padding:24px 16px;background:var(--login),u
 .card .field{text-align:left}
 .logo{width:88px;margin-bottom:12px}
 .card h1{font-size:24px;margin-bottom:22px}
+.about{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;font-size:15px;font-weight:500}
 </style>
 </head>
 <body>
@@ -35,6 +36,7 @@ body{display:grid;place-items:center;padding:24px 16px;background:var(--login),u
   <div class="field secret"><label for="password">Password</label><input type="password" id="password" placeholder="Enter your password" autocomplete="current-password"><button class="eye" data-for="password"></button></div>
   <button class="btn primary wide" data-magnetic>Log in</button>
   <p id="errorMsg" class="msg bad" role="alert"></p>
+  <a class="about" href="about.html">About the school</a>
 </form>
 <script>
 const $ = id => document.getElementById(id);

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About Us: Green Fields Integrated School of Laguna</title>
+<meta name="description" content="Green Fields Integrated School of Laguna teaches Nursery to Grade 12 in Barangay Dita, Santa Rosa City.">
+<meta name="theme-color" content="#222b26">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GFIS Faculty Evaluation Portal">
+<meta property="og:title" content="About Green Fields Integrated School of Laguna">
+<meta property="og:description" content="Nursery to Grade 12 in Barangay Dita, Santa Rosa City, Laguna.">
+<meta property="og:image" content="Asset/JPG/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Green Fields Integrated School Faculty Evaluation Portal">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="Asset/JPG/gfislogo.png">
+<link rel="stylesheet" href="Asset/CSS/theme.css">
+<script src="Asset/js/ui.js"></script>
+<style>
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+
+/* ---------- Hero ---------- */
+.hero{position:relative;display:grid;grid-template-rows:1fr auto;height:calc(100svh - 88px);min-height:480px;overflow:clip;color:var(--head-ink);background:#222b26}
+.hero-img{position:absolute;inset:0;background:url(Asset/JPG/GFISEVALUATIOBACKGROUND.jpg) 30% 100%/cover}
+.hero-img::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,#222b26f5 0%,#222b26eb 22%,#222b26c7 44%,#222b2680 66%,#222b263d 86%,#222b2626 100%)}
+/* The building sinks slower than the page scrolls. Runs off the main thread where supported */
+@supports(animation-timeline:scroll()){@media(prefers-reduced-motion:no-preference){
+  .hero-img{animation:sink linear both;animation-timeline:scroll(root);animation-range:0 100svh}
+  @keyframes sink{to{transform:translateY(22%) scale(1.06)}}
+}}
+.hero-text{position:relative;align-self:end;width:100%;max-width:1500px;margin:0 auto;padding:24px clamp(16px,4vw,48px) 28px}
+.hero h1{font-size:min(8.8vw,92px,13svh);line-height:1.02;letter-spacing:-.02em;font-weight:700}
+.hero h1 span{white-space:nowrap}
+.hero h1>span{display:block}
+.hero p{max-width:34em;margin:20px 0 24px;font-size:clamp(17px,1.5vw,21px);color:var(--head-ink)}
+.hero .motto{margin:18px 0 -12px;font-size:clamp(20px,2.2vw,30px);font-weight:600}
+.hero :focus-visible{outline-color:var(--head-ink)}
+.hero .btn{text-decoration:none;min-height:48px;box-shadow:0 8px 22px #10181366}
+
+/* Small hint that there is more below. Leaves on the first scroll */
+.hint{position:relative;justify-self:center;display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:0 16px 20px;padding:0 16px 0 18px;border-radius:22px;background:var(--surface);color:var(--ink);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap;box-shadow:0 10px 28px #10181380;animation:hint .5s .9s var(--ease) backwards;transition:opacity .25s,transform .35s var(--ease),visibility .35s}
+.hint svg{width:18px;height:18px;color:var(--good);animation:nudge 1.5s 1.5s ease-in-out 4}
+.hint.gone{opacity:0;visibility:hidden;transform:translateY(14px) scale(.9)}
+@keyframes hint{from{opacity:0;transform:translateY(24px) scale(.7)}}
+@keyframes nudge{50%{transform:translateY(5px)}}
+
+/* ---------- Sections. Wiped in when they come into view ---------- */
+main{max-width:1240px;padding-top:0;padding-bottom:72px}
+section{padding-top:clamp(64px,10vw,120px);scroll-margin-top:-24px}
+section h2{font-size:clamp(26px,3.4vw,40px);letter-spacing:-.01em}
+.sub{margin-top:10px;max-width:38em;color:var(--mute);font-size:17px}
+@media screen{.await .wipe{animation:none;clip-path:inset(0 0 100% 0)}}
+
+/* The opening quote mark hangs in the margin */
+blockquote{max-width:23em;margin:0 auto;padding-left:.5em;font-size:clamp(25px,4.1vw,50px);line-height:1.24;font-weight:600;letter-spacing:-.012em;text-wrap:pretty;text-indent:-.46em}
+.source{max-width:1150px;margin:22px auto 0;color:var(--mute)}
+#mission mark{background:linear-gradient(var(--mark),var(--mark)) 0 0/100% 100% no-repeat;transition:background-size .8s .45s var(--ease),color .3s .55s}
+#mission.await mark{background-size:0 100%;color:inherit}
+
+/* ---------- Story ---------- */
+.since{display:flex;flex-wrap:wrap;align-items:center;gap:16px clamp(28px,6vw,88px)}
+.years{display:flex;align-items:baseline;gap:14px;font-size:24px;font-weight:600;color:var(--good)}
+.years b{font-size:clamp(96px,15vw,190px);line-height:1;letter-spacing:-.03em}
+
+/* ---------- Levels: fifteen blades, one for each year at school ---------- */
+.levels-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:20px}
+.field-row{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:clamp(3px,.8vw,12px);height:clamp(200px,30vw,330px);margin-top:36px;border-bottom:3px solid var(--good-fill)}
+.blade{display:flex;align-items:flex-end}
+.blade i{display:block;width:100%;height:calc(22% + var(--k)*5.4%);border-radius:100% 0 0 0/70% 0 0 0;background:var(--good-fill);opacity:.2;transform-origin:50% 100%;transition:opacity .35s,transform .5s var(--ease);transition-delay:calc(var(--n)*30ms)}
+.blade:nth-child(even) i{border-radius:0 100% 0 0/0 70% 0 0}
+[data-theme=dark] .blade i{opacity:.4}
+.blade.on i,[data-theme=dark] .blade.on i{opacity:1}
+.await .blade i{transform:scaleY(0)}
+.names{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:clamp(3px,.8vw,12px);margin-top:8px;text-align:center;font-size:14px;font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums}
+.names .on{color:var(--good)}
+.level{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 28px;margin-top:28px;min-height:3.4em}
+.level h3{font-size:24px}
+.level p{font-size:17px}
+.level b{font-size:24px}
+
+/* ---------- Contact ---------- */
+.contact{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px clamp(24px,6vw,88px);align-items:start}
+.contact dl{border-top:1px solid var(--line)}
+.contact dl>div{padding:18px 0;border-bottom:1px solid var(--line)}
+.contact dt{font-size:14px;font-weight:600;color:var(--mute)}
+.contact dd{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:48px;margin-top:4px;font-size:19px;font-weight:500}
+.contact dd>:first-child{min-width:0;overflow-wrap:anywhere}
+.contact .btn{flex:none;text-decoration:none}
+.copy{width:48px;height:48px;padding:0}
+.copy.on{color:var(--good)}
+
+@media(max-width:1040px){.hero{height:calc(100svh - 72px)}}
+@media(max-width:760px){.contact{grid-template-columns:minmax(0,1fr)}.names{font-size:13px}.seg{display:grid;grid-template-columns:1fr 1fr;width:100%}.seg button{min-height:44px}}
+@media(max-height:560px){.hero p{display:none}.hero .motto{display:block;margin:8px 0 12px}.hero-text{padding-bottom:14px}.hint{position:absolute;right:0;bottom:4px}.hero{min-height:272px}}
+</style>
+</head>
+<body>
+<header></header>
+
+<div class="hero" id="top">
+  <div class="hero-img"></div>
+  <div class="hero-text">
+    <h1><span>Green Fields</span> <span>Integrated School</span> <span>of Laguna</span></h1>
+    <p class="motto">Learners Today, Leaders Tomorrow!</p>
+    <p>One school from Nursery to Grade 12, in Barangay Dita, Santa Rosa City.</p>
+    <a class="btn primary" href="#contact" data-magnetic>Contact the school</a>
+  </div>
+  <a class="hint" id="hint" href="#mission">Scroll down for more info <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
+</div>
+
+<main>
+  <section id="mission" aria-label="What the school stands for">
+    <blockquote class="wipe">“Green Fields Integrated School promotes educational excellence in order to achieve a <mark>value-oriented society</mark> with high academic standards.”</blockquote>
+    <p class="source wipe" style="--n:3">How the school describes itself on its Facebook page</p>
+  </section>
+
+  <section id="story">
+    <div class="since wipe">
+      <p class="years"><b id="age">14</b> years</p>
+      <div><h2>Growing since 2012</h2><p class="sub">Green Fields marked its 14th founding anniversary in December 2026.</p></div>
+    </div>
+  </section>
+
+  <section id="levels">
+    <div class="levels-head">
+      <div class="wipe"><h2>Fifteen years in one school</h2><p class="sub">A child can start in Nursery and stay until Grade 12. Pick a level to see its years.</p></div>
+      <div class="seg" id="pick" role="group" aria-label="School level"></div>
+    </div>
+    <div class="field-row" id="blades" aria-hidden="true"></div>
+    <div class="names" id="names" aria-hidden="true"></div>
+    <div class="level" aria-live="polite"><h3 id="levelName"></h3><p id="levelYears"></p><p><b id="levelCount"></b> <span id="levelUnit">years</span></p></div>
+  </section>
+
+  <section id="contact">
+    <div class="contact">
+      <div class="wipe"><h2>Visit or get in touch</h2><p class="sub">For enrollment and other questions, call, email or send a message on Facebook.</p></div>
+      <dl class="wipe" style="--n:2">
+        <div><dt>Address</dt><dd><span>San Lorenzo South, Villa Segovia, Brgy. Dita, Santa Rosa City, Laguna</span><button class="btn copy"></button></dd></div>
+        <div><dt>Phone</dt><dd><a href="tel:+63495309486">(049) 530-9486</a><button class="btn copy"></button></dd><dd><a href="tel:+639177017339">0917-701-7339</a><button class="btn copy"></button></dd><dd><a href="tel:+639998286012">0999-828-6012</a><button class="btn copy"></button></dd></div>
+        <div><dt>Email</dt><dd><a href="mailto:info@gfis.edu.ph">info@gfis.edu.ph</a><button class="btn copy"></button></dd><dd><a href="mailto:admission@gfis.edu.ph">admission@gfis.edu.ph</a><button class="btn copy"></button></dd><dd><a href="mailto:accounting@gfis.edu.ph">accounting@gfis.edu.ph</a><button class="btn copy"></button></dd></div>
+        <div><dt>Facebook</dt><dd><span>Green Fields Integrated School of Laguna</span><a class="btn" href="https://www.facebook.com/GreenFieldsIntegratedSchool" target="_blank" rel="noopener">Open page<span class="sr"> in a new tab</span></a></dd></div>
+      </dl>
+    </div>
+  </section>
+</main>
+
+<script src="Asset/js/header.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const moving = !ui.calm.matches && ui.pace > 0;
+
+// ---------- Hero ----------
+// Each line is decoded on its own, so scrambled letters can't change where the headline breaks
+document.querySelectorAll('.hero h1>span').forEach(ui.decode);
+const leave = () => {
+  if (scrollY < 40) return;
+  $('hint').classList.add('gone');
+  removeEventListener('scroll', leave);
+};
+addEventListener('scroll', leave, { passive: true });
+leave();
+
+// ---------- Sections wait for their turn ----------
+if (moving) {
+  const watch = new IntersectionObserver(list => list.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.classList.remove('await');
+    watch.unobserve(e.target);
+    if (e.target.id === 'story') ui.odo($('age'), 14);
+  }), { rootMargin: '0px 0px -18% 0px' });
+  ui.odo($('age'), '00');
+  document.querySelectorAll('section').forEach(s => { s.classList.add('await'); watch.observe(s); });
+}
+
+// ---------- Levels ----------
+const YEARS = ['N', 'PK', 'K', ...Array.from({ length: 12 }, (_, i) => i + 1)];
+const LEVELS = [['Preschool', 'Nursery, Pre-Kinder and Kinder', 0, 3], ['Grade School', 'Grades 1 to 6', 3, 6], ['Junior High', 'Grades 7 to 10', 9, 4], ['Senior High', 'Grades 11 and 12', 13, 2]];
+$('blades').innerHTML = YEARS.map((_, i) => `<span class="blade" style="--k:${i}"><i></i></span>`).join('');
+$('names').innerHTML = YEARS.map(y => `<span>${y}</span>`).join('');
+$('pick').innerHTML = LEVELS.map((l, i) => `<button data-i="${i}"><span>${l[0]}</span></button>`).join('');
+function pick(at) {
+  const [name, years, from, count] = LEVELS[at];
+  [...$('pick').querySelectorAll('button')].forEach((b, i) => { b.classList.toggle('on', i === at); b.setAttribute('aria-pressed', i === at); });
+  ui.glide($('pick'));
+  [$('blades'), $('names')].forEach(row => [...row.children].forEach((c, i) => {
+    const on = i >= from && i < from + count;
+    c.classList.toggle('on', on);
+    c.style.setProperty('--n', on ? i - from : 0);
+  }));
+  $('levelName').textContent = name;
+  $('levelYears').textContent = years;
+  ui.odo($('levelCount'), count);
+}
+$('pick').onclick = e => { const b = e.target.closest('button'); if (b) pick(+b.dataset.i); };
+pick(0);
+document.fonts?.ready.then(() => ui.glide($('pick')));
+addEventListener('resize', () => ui.glide($('pick')));
+
+// ---------- Copy buttons ----------
+document.querySelectorAll('.copy').forEach(b => {
+  const text = b.previousElementSibling.textContent, word = b.closest('div').querySelector('dt').textContent;
+  b.setAttribute('aria-label', `Copy ${text}`);
+  b.innerHTML = '<span class="swap"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4V4h11v1"/></svg><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg></span>';
+  let timer;
+  b.onclick = async () => {
+    try { await navigator.clipboard.writeText(text); }
+    catch (e) { return ui.toast(`${word} was not copied. Select the text and copy it instead.`, 'error'); }
+    b.classList.add('on');
+    clearTimeout(timer);
+    timer = setTimeout(() => b.classList.remove('on'), 2000);
+    ui.toast(`${word} copied`);
+  };
+});
+</script>
+</body>
+</html>
