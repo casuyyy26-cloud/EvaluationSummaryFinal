@@ -438,6 +438,7 @@ function closeModal(overlay) {
   if (!overlay.classList.contains('active')) return;
   overlay.classList.remove('active');
   opener?.focus?.();
+  overlay.dispatchEvent(new Event('close'));
 }
 document.addEventListener('keydown', e => {
   const box = document.querySelector('.modal-overlay.active');
@@ -453,6 +454,7 @@ function logout() {
   // Keeps the theme and visit counts, removes the sign-in
   localStorage.removeItem('userRole');
   localStorage.removeItem('userEmail');
+  localStorage.removeItem('userId');
   location.href = 'index.html';
 }
 

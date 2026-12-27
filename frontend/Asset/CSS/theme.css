@@ -202,3 +202,67 @@ tr:last-child td{border-bottom:0}
 /* Score chips on Analytics */
 .score-badge{display:inline-block;padding:3px 9px;border-radius:6px;background:var(--track);font-weight:600;white-space:nowrap}
 .score-badge.high{background:var(--good-soft);color:var(--good)}.score-badge.low{background:var(--warn-soft);color:var(--warn)}
+
+/* ---------- Quick guide (guide.js) ---------- */
+.guide{--tile:color-mix(in oklab,var(--good-fill) 58%,#000);backdrop-filter:blur(5px)}
+:root[data-theme=dark] .guide{--tile:var(--good-fill)}
+.lite .guide{backdrop-filter:none}
+.guide,.guide .modal{transition-duration:.34s}
+.guide .modal{display:flex;flex-direction:column;width:min(484px,100%);max-height:calc(100vh - 32px);max-height:calc(100svh - 32px);overflow:hidden;transform:scale(.12);border-radius:18px;background:var(--surface);box-shadow:0 24px 60px hsl(var(--shadow)/.4)}
+:root{transition:background .34s}
+/* The empty scrollbar strip dims along with the page */
+:root:has(.guide.active){overflow:hidden;background:color-mix(in srgb,var(--bg) 40%,hsl(var(--shadow)))}
+#guideCount{font-size:15px}
+.guide-head,.guide-foot{flex:none;padding:16px 24px}
+.guide-head{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line)}
+.guide-x{display:grid;place-items:center;width:44px;height:44px;margin-right:-10px;border:0;border-radius:8px;background:none;color:var(--mute)}
+.guide-x:hover{background:var(--hover);color:var(--ink)}
+.guide-body{flex:1 1 auto;min-height:0;overflow:hidden auto;padding:20px 24px 16px}
+.guide :focus-visible{outline-offset:-3px}.guide .btn:focus-visible{outline-offset:2px}
+.stage{position:relative;aspect-ratio:430/240;border-radius:12px;overflow:hidden;background:var(--good-soft);touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.stage:active{cursor:grabbing}
+.scene{position:absolute;inset:0;background:var(--good-soft)}.scene>svg{display:block;width:100%;height:100%}
+/* Every step's words share one cell, so the buttons stay in the same place from step to step */
+.guide-text{display:grid;margin-top:18px;text-align:center}.guide-text>*{grid-area:1/1}
+.guide-text .room{visibility:hidden}
+.guide-text h3{font-size:20px}.guide .guide-text p{margin:6px 0 0;text-wrap:pretty}
+.guide-dots{position:relative;display:flex;justify-content:center;align-items:center;gap:7px;height:7px;margin-top:18px}
+.guide-dots b{width:7px;height:7px;border-radius:4px;background:color-mix(in srgb,var(--mute) 45%,var(--surface))}
+.guide-dots b.on{width:22px}
+.guide-dots .glide{z-index:1;border-radius:4px;background:var(--brand-text)}
+.guide-foot{border-top:1px solid var(--line);padding-top:10px}
+.guide-off{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 8px 0 0;border:0;border-radius:8px;background:none;font-size:15px;font-weight:500;color:var(--mute)}
+.rail{position:relative;width:50px;height:28px;border-radius:14px;background:var(--mute);transition:background .25s}
+.rail i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:11px;background:#fff}
+[aria-checked=true]>.rail{background:var(--good-fill)}[aria-checked=true]>.rail i{left:25px}
+.guide-go{display:flex;gap:10px;margin-top:8px}.guide-go .primary{min-width:84px}
+.guide-go :is([data-go=back],[data-go=next]){margin-left:auto}.guide-go [data-go=back]:not([hidden])+*{margin-left:0}
+.btn.quiet{border-color:transparent;background:none;color:var(--mute)}
+
+/* Its pictures */
+.scene .card{fill:var(--surface);stroke:color-mix(in srgb,var(--good) 40%,var(--surface));stroke-width:1.5}
+.scene .tile{fill:var(--tile)}.scene .soft{fill:var(--track)}.scene .fill{fill:var(--good-fill)}.scene .face{fill:var(--face)}.scene .chip{fill:var(--brand-soft)}.scene .knob{fill:#fff}.scene .heart{fill:var(--heart-1)}
+.scene .ln{fill:none;stroke:var(--good);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.scene path.ln{stroke-width:1.5;stroke-opacity:.6}.scene path.wide{stroke-width:4;stroke-opacity:1}.scene path.tickline{stroke:#fff;stroke-width:4;stroke-opacity:1}
+.scene .tile+.ln{stroke:#dcefe1}.scene .knob+.ln{stroke:#225a35}
+.scene .dot{fill:var(--surface);stroke:var(--good);stroke-width:3}
+.scene .zone{fill:none;stroke:var(--good);stroke-width:2;stroke-dasharray:8 7;stroke-opacity:.6}
+.scene .mark{fill:none;stroke:var(--mute);stroke-width:1.5;stroke-dasharray:4 4}
+.scene text{font:600 13px var(--font);fill:var(--ink)}.scene .big{font-size:27px;font-weight:700}.scene .on{fill:#fff}
+.scene g{transform-box:fill-box;transform-origin:50% 50%}
+.scene [class^=g-],.scene .g-draw{animation:.55s calc(180ms + var(--i)*70ms) var(--ease) backwards}
+.scene .g-pop{animation-name:g-pop}.scene .g-fly{animation-name:g-fly;animation-duration:.8s}.scene .g-drop{animation-name:g-drop;animation-duration:.7s}
+.scene .g-side{animation-name:g-side}.scene .g-rise{animation-name:g-rise;animation-duration:1.2s}.scene .g-knob{animation-name:g-knob}
+.scene .g-menu{animation-name:g-pop;transform-origin:90% 0}
+.scene .g-grow{animation-name:grow;animation-duration:.8s;transform-origin:0 50%}
+.scene .g-draw{stroke-dasharray:1;animation-name:draw;animation-duration:.7s;animation-timing-function:ease-in-out}
+@keyframes g-pop{from{transform:scale(.3);opacity:0}}
+@keyframes g-fly{from{transform:translate(var(--fx),var(--fy)) scale(.3)}}
+@keyframes g-drop{from{transform:translateY(-70px) rotate(-7deg);opacity:0}}
+@keyframes g-side{from{transform:translateX(-60px);opacity:0}}
+@keyframes g-rise{from{transform:translate(-40px,80px)}}
+@keyframes g-knob{from{transform:translateX(-50px)}}
+@media(max-width:480px){.guide-head,.guide-foot{padding-inline:16px}.guide-body{padding:16px 16px 14px}}
+/* Short screens, such as a phone on its side: a smaller picture beside the words */
+@media(max-height:560px){.guide .modal{width:min(680px,100%)}.guide-head{padding-block:6px}.guide-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding-block:8px}.guide-go{margin-top:0}
+  .guide-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:0 18px;align-items:center;padding-block:12px}.stage{grid-row:1/3}.guide-text{margin-top:0}}
