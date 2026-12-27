@@ -10,7 +10,7 @@
   // The About page is public. Visitors get a login button there instead of the portal's pages.
   const guest = here === 'about.html' && !localStorage.getItem('userRole');
   const links = guest ? '' : [['summary.html','Summary'],['Comments.html','Comments'],['upload.html','Upload',1],
-    ['Analytics.html','Analytics',1],['users.html','Manage Users',1],['archive.html','Archive',1]]
+    ['Analytics.html','Analytics',1],['users.html','Manage Users',1],['archive.html','Archive',1],['about.html','About the School']]
     .filter(l => admin || !l[2])
     .map(([url, label]) => `<a href="${url}"${url.toLowerCase() === here ? ' class="on" aria-current="page"' : ''}><span>${label}</span></a>`).join('');
   const { icons } = ui;
@@ -48,8 +48,8 @@
     .menu p{padding:8px 12px;font-size:13px;font-weight:500;color:var(--mute);max-width:260px;overflow:hidden;text-overflow:ellipsis}
     :focus-visible{outline:3px solid var(--head-ink);outline-offset:2px}
     .menu :focus-visible{outline-color:var(--focus);outline-offset:-3px}
-    @media (max-width:1280px){header{gap:10px}h1{font-size:16px}nav a{font-size:14px;padding:0 10px}img{height:42px}}
-    @media (max-width:1040px){nav{display:none}#navBtn{display:grid}h1{font-size:17px}header{height:72px}}
+    @media (max-width:1340px){header{gap:10px}h1{font-size:16px}nav a{font-size:14px;padding:0 10px}img{height:42px}}
+    @media (max-width:1180px){nav{display:none}#navBtn{display:grid}h1{font-size:17px}header{height:72px}}
     @media (max-width:480px){h1{font-size:15px;white-space:normal;line-height:1.2}.side{gap:8px}}
     @media (prefers-reduced-motion:reduce){*{transition:none!important}}
     @media print{header{display:none}}
@@ -61,7 +61,7 @@
       <button class="theme" role="switch" aria-label="Dark mode" aria-checked="${ui.isDark()}"><span class="knob">${icons.sun}${icons.moon}</span></button>
       ${guest ? '<a class="login" href="index.html">Log in</a>' : `<div class="wrap"><button class="round" id="navBtn" aria-label="Pages">${icons.menu}</button><div class="menu" id="navMenu">${links}</div></div>
       <div class="wrap"><button class="round" id="meBtn" aria-label="Account">${(ui.esc(email.slice(0, 2)) || 'SE').toUpperCase()}</button>
-        <div class="menu" id="meMenu"><p>${ui.esc(email)}</p><a href="about.html">About the school</a><a href="password.html">Change password</a><button id="guideBtn">Quick guide</button><button id="logout">Log out</button></div></div>`}
+        <div class="menu" id="meMenu"><p>${ui.esc(email)}</p><a href="password.html">Change password</a><button id="guideBtn">Quick guide</button><button id="logout">Log out</button></div></div>`}
     </div>
   </header>`;
   const $ = s => root.querySelector(s);
