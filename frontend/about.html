@@ -59,6 +59,24 @@ blockquote{max-width:23em;margin:0 auto;padding-left:.5em;font-size:clamp(25px,4
 #mission mark{background:linear-gradient(var(--mark),var(--mark)) 0 0/100% 100% no-repeat;transition:background-size .8s .45s var(--ease),color .3s .55s}
 #mission.await mark{background-size:0 100%;color:inherit}
 
+/* ---------- Story ---------- */
+.steps{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin-top:40px;padding-top:26px;list-style:none}
+.steps::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:2px;background:var(--good-fill);transform-origin:left;transition:transform 1.1s var(--ease)}
+.await .steps::before{transform:scaleX(0)}
+.steps b{display:block;font-size:26px;margin-bottom:4px}
+.steps p{max-width:19em}
+.houses-row{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:32px clamp(24px,5vw,72px);align-items:center;margin-top:clamp(48px,7vw,80px)}
+.houses-row h3{font-size:24px}
+/* The houses sit in a stack and fan out on hover or focus */
+.houses{display:flex;gap:8px;list-style:none;border-radius:14px}
+.houses li{flex:1 1 0;min-width:0;display:flex;align-items:flex-end;height:170px;padding:14px;border-radius:14px;background:var(--h);color:var(--t);font-size:20px;font-weight:700;line-height:1.15;box-shadow:0 0 0 3px var(--bg),0 8px 20px hsl(var(--shadow)/.2);transition:transform .45s var(--ease)}
+@media(min-width:1041px){
+  .houses li:nth-child(1){transform:translateX(24%) rotate(-3deg)}.houses li:nth-child(2){transform:translateX(8%) rotate(-1deg)}
+  .houses li:nth-child(3){transform:translateX(-8%) rotate(1deg)}.houses li:nth-child(4){transform:translateX(-24%) rotate(3deg)}
+  .houses:is(:hover,:focus-visible) li:nth-child(1){transform:translateX(-4%)}.houses:is(:hover,:focus-visible) li:nth-child(2){transform:translateX(-1%)}
+  .houses:is(:hover,:focus-visible) li:nth-child(3){transform:translateX(1%)}.houses:is(:hover,:focus-visible) li:nth-child(4){transform:translateX(4%)}
+}
+
 /* ---------- Levels: fifteen blades, one for each year at school ---------- */
 .levels-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:20px}
 .field-row{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:clamp(3px,.8vw,12px);height:clamp(200px,30vw,330px);margin-top:36px;border-bottom:3px solid var(--good-fill)}
@@ -97,6 +115,8 @@ blockquote{max-width:23em;margin:0 auto;padding-left:.5em;font-size:clamp(25px,4
 .copy.on{color:var(--good)}
 
 @media(max-width:1040px){.hero{height:calc(100svh - 72px)}}
+@media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr);gap:22px;margin-top:28px;padding:0 0 0 22px}.steps::before{top:0;bottom:0;right:auto;width:3px;height:auto;transform-origin:top}.await .steps::before{transform:scaleY(0)}
+  .houses-row{grid-template-columns:minmax(0,1fr)}.houses{display:grid;grid-template-columns:1fr 1fr;gap:12px}.houses li{height:112px;font-size:18px}}
 @media(max-width:760px){.contact{grid-template-columns:minmax(0,1fr)}.names{font-size:13px}.seg{display:grid;grid-template-columns:1fr 1fr;width:100%}.seg button{min-height:44px}}
 @media(max-height:560px){.hero p{display:none}.hero .motto{display:block;margin:8px 0 12px}.hero-text{padding-bottom:14px}.hint{position:absolute;right:0;bottom:4px}.hero{min-height:272px}}
 </style>
@@ -119,6 +139,22 @@ blockquote{max-width:23em;margin:0 auto;padding-left:.5em;font-size:clamp(25px,4
   <section id="mission" aria-label="What the school stands for">
     <blockquote class="wipe">“Green Fields Integrated School promotes educational excellence in order to achieve a <mark>value-oriented society</mark> with high academic standards.”</blockquote>
     <p class="source wipe" style="--n:3">How the school describes itself on its Facebook page</p>
+  </section>
+
+  <section id="story">
+    <div class="wipe"><h2>Our story</h2><p class="sub">Fourteen years on, the school is built on integrity, excellence and service.</p></div>
+    <ol class="steps">
+      <li class="wipe" style="--n:1"><b>The start</b><p>The school began as Sandra’s Language Center.</p></li>
+      <li class="wipe" style="--n:3"><b>2012</b><p>Green Fields Integrated School of Laguna was founded in December.</p></li>
+      <li class="wipe" style="--n:5"><b>2020</b><p>Senior High School received its permit to offer the STEM strand.</p></li>
+      <li class="wipe" style="--n:7"><b>2026</b><p>The school marked its 14th founding anniversary in December.</p></li>
+    </ol>
+    <div class="houses-row">
+      <div><h3>Four houses, one community</h3><p class="sub">Founding week events are played between the student houses.</p></div>
+      <ul class="houses" tabindex="0" aria-label="The four houses">
+        <li style="--h:#1d1f1e;--t:#fff">Black<br>Panthers</li><li style="--h:#7c2a2d;--t:#fff">Maroon<br>Phoenix</li><li style="--h:#efc23f;--t:#2e2500">Yellow<br>Dragons</li><li style="--h:#2b6b40;--t:#fff">Green<br>Serpents</li>
+      </ul>
+    </div>
   </section>
 
   <section id="levels">
