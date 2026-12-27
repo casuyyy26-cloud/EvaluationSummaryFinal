@@ -4,6 +4,7 @@ const xlsx = require('xlsx');
 const cors = require('cors');
 const path = require('path');
 const pool = require('./db');
+const { isHashed, hashPassword, checkPassword, hashStoredPasswords } = require('./passwords');
 
 let sentiment;
 try {
@@ -19,8 +20,11 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, '../frontend')));
 
-pool.query('SELECT 1')
-    .then(() => console.log('✅ Supabase Connected!'))
+hashStoredPasswords(pool)
+    .then(count => {
+        console.log('✅ Supabase Connected!');
+        if (count > 0) console.log(`🔒 Encrypted ${count} stored password(s).`);
+    })
     .catch(err => console.error('❌ DB Connection Failed:', err.message));
 
 const upload = multer({ storage: multer.memoryStorage() });
@@ -453,9 +457,9 @@ app.post('/api/reset', async (req, res) => {
 app.post('/api/login', async (req, res) => {
     const { email, password } = req.body;
     try {
-        const usersResult = await queryDB("SELECT * FROM users WHERE email = $1 AND password = $2", [email, password]);
-        if (usersResult.length > 0) {
-            const u = usersResult[0];
+        const [u] = await queryDB("SELECT * FROM users WHERE email = $1", [email]);
+        if (u && await checkPassword(password, u.password)) {
+            if (!isHashed(u.password)) await queryDB("UPDATE users SET password = $1 WHERE id = $2", [await hashPassword(password), u.id]);
             res.json({ success: true, message: 'Login successful!', user: { id: u.id, name: u.name, email: u.email, role: u.role } });
         } else res.status(401).json({ error: 'Invalid email or password.' });
     } catch (err) { res.status(500).json({ error: 'Database connection error.' }); }
@@ -464,9 +468,10 @@ app.post('/api/login', async (req, res) => {
 app.post('/api/signup', async (req, res) => {
     const { name, email, password, role, faculty_name } = req.body;
     try {
+        if (typeof password !== 'string' || !password) return res.status(400).json({ error: 'Password is required.' });
         const existing = await queryDB("SELECT * FROM users WHERE email = $1", [email]);
         if (existing.length > 0) return res.status(400).json({ error: 'Email already registered.' });
-        await queryDB("INSERT INTO users (name, email, password, role, faculty_name) VALUES ($1, $2, $3, $4, $5)", [name, email, password, role || 'teacher', faculty_name || null]);
+        await queryDB("INSERT INTO users (name, email, password, role, faculty_name) VALUES ($1, $2, $3, $4, $5)", [name, email, await hashPassword(password), role || 'teacher', faculty_name || null]);
         res.json({ success: true, message: 'Account created successfully!' });
     } catch (err) { res.status(500).json({ error: 'Database error.' }); }
 });
@@ -476,9 +481,10 @@ app.post('/api/signup', async (req, res) => {
 app.post('/api/change-password', async (req, res) => {
     const { email, currentPassword, newPassword } = req.body;
     try {
-        const users = await queryDB("SELECT * FROM users WHERE email = $1 AND password = $2", [email, currentPassword]);
-        if (users.length === 0) return res.status(401).json({ error: "Incorrect current password." });
-        await queryDB("UPDATE users SET password = $1 WHERE email = $2", [newPassword, email]);
+        if (typeof newPassword !== 'string' || !newPassword) return res.status(400).json({ error: "New password is required." });
+        const [user] = await queryDB("SELECT * FROM users WHERE email = $1", [email]);
+        if (!user || !await checkPassword(currentPassword, user.password)) return res.status(401).json({ error: "Incorrect current password." });
+        await queryDB("UPDATE users SET password = $1 WHERE id = $2", [await hashPassword(newPassword), user.id]);
         res.json({ success: true, message: "Password updated successfully!" });
     } catch (err) { res.status(500).json({ error: "Database error." }); }
 });
